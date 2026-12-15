@@ -1,4 +1,4 @@
-# ZYBUX Cycle v1.0.0 — Deploy, Install and Update Guide
+# ZYBUX Cycle v1.1.0 — Deploy, Install and Update Guide
 
 Everything below uses website buttons only. No Terminal needed.
 
@@ -28,7 +28,13 @@ This is what lets mum and daughter (and any phone) share the same family data. A
 
 Keep that address. You will type it into the app.
 
-## PART 2. Put the app online
+## PART 2A. Hosting on GitHub Pages (what you are using now, works from a phone)
+
+The app files live in your GitHub repo `jimmy2k0/zybux-cycle`. GitHub Pages serves them at `https://jimmy2k0.github.io/zybux-cycle/`.
+- One time: repo **Settings → Pages → Deploy from a branch → main → / (root) → Save**.
+- Every update: I push the new files to the repo and Pages rebuilds in about a minute. You do not upload anything.
+
+## PART 2B. Hosting on Cloudflare Pages (optional, for your own zybux.co.uk address)
 
 1. Cloudflare: **Workers & Pages → Create → Pages → Upload assets**.
 2. Project name: `zybux-cycle`. Click **Create project**.
@@ -63,7 +69,17 @@ Keep that address. You will type it into the app.
 
 Warning: if you lose the family secret, the cloud copy cannot be recovered. Use **More → Backup** now and then.
 
-## PART 5. Updating the app (every new version)
+## PART 5. Updating the app (every new version) — beginner steps
+
+With GitHub Pages hosting (current setup):
+1. I tell you the new version number and that it is pushed. Wait 1 to 2 minutes.
+2. On each phone open the app, go to **More → About & updates → Check for update**. The app reloads.
+3. Check **More → About** shows the new version number. Your data stays.
+4. If the number is still old, close the app completely (swipe it away), reopen it and repeat step 2.
+
+With Cloudflare Pages hosting instead, upload the new files in the Pages project (Create deployment) and then do steps 2 to 4.
+
+### Older instructions (Cloudflare upload)
 
 When I give you a new version:
 1. Cloudflare → Workers & Pages → your `zybux-cycle` Pages project → **Create deployment**.
