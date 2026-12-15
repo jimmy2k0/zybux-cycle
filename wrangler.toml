@@ -1,0 +1,7 @@
+name = "zybux-cycle-sync"
+main = "worker.js"
+compatibility_date = "2024-11-01"
+
+[[kv_namespaces]]
+binding = "CYCLE_KV"
+id = "23221e5df0f344bc987d52f0b84f88b5"

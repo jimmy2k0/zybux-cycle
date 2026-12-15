@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ZYBUX Cycle</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#e8567f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ZYBUX Cycle">
+<style>
+:root{--bg:#fff7f9;--card:#fff;--ink:#2b2030;--mut:#7d6f85;--line:#f0e1e8;--acc:#e8567f;--acc2:#ffe3ec;--per:#e5484d;--fer:#12a594;--ovu:#7c5cff;--lut:#d6409f;--fol:#f5a524;--r:18px}
+[data-theme=dark]{--bg:#17111b;--card:#241b2a;--ink:#f6eef8;--mut:#a897b2;--line:#372a40;--acc:#ff6f98;--acc2:#3a2431}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+body.discreet{--acc:#5b6b8c;--acc2:#e6eaf3;--per:#5b6b8c}
+#app{max-width:560px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 10px) 14px 110px}
+h1{font-size:20px;margin:0}h2{font-size:17px;margin:18px 0 8px}h3{font-size:15px;margin:0 0 6px}
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.profs{display:flex;gap:8px;overflow-x:auto;padding:4px 0 10px}
+.pchip{flex:none;display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:99px;background:var(--card);border:2px solid var(--line);font-weight:600;cursor:pointer}
+.pchip.on{border-color:var(--acc);background:var(--acc2)}
+.card{background:var(--card);border-radius:var(--r);padding:14px;margin:10px 0;box-shadow:0 1px 6px rgba(120,60,90,.08)}
+.row{display:flex;gap:10px;align-items:center}.sp{justify-content:space-between}.g{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mut{color:var(--mut);font-size:13px}.big{font-size:22px;font-weight:700}
+.btn{border:0;background:var(--acc);color:#fff;padding:11px 16px;border-radius:12px;font-weight:700;font-size:15px;cursor:pointer}
+.btn.alt{background:var(--acc2);color:var(--acc)}.btn.line{background:transparent;border:2px solid var(--line);color:var(--ink)}.btn.danger{background:#e5484d}.btn.sm{padding:7px 11px;font-size:13px}.btn.block{width:100%}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{padding:7px 12px;border-radius:99px;border:2px solid var(--line);background:var(--card);font-size:14px;cursor:pointer;color:var(--ink)}
+.chip.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.ring{position:relative;width:210px;height:210px;margin:6px auto}
+.ring .mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav .in{display:flex;max-width:560px;width:100%}
+nav button{flex:1;border:0;background:none;padding:9px 0 7px;color:var(--mut);font-size:11px;cursor:pointer}
+nav button b{display:block;font-size:20px;font-weight:400}nav button.on{color:var(--acc)}
+nav button.plus b{background:var(--acc);color:#fff;width:46px;height:46px;border-radius:50%;margin:-22px auto 2px;line-height:46px;font-size:28px;box-shadow:0 3px 10px rgba(232,86,127,.4)}
+#sheet{position:fixed;inset:0;background:var(--bg);z-index:20;overflow-y:auto;display:none}
+#sheet.show{display:block}#sheet .in{max-width:560px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 10px) 14px 60px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal .h{text-align:center;font-size:12px;color:var(--mut)}
+.cell{aspect-ratio:1;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:14px;cursor:pointer;position:relative;background:var(--card)}
+.cell.p{background:var(--per);color:#fff}.cell.pp{background:repeating-linear-gradient(45deg,#ffd9dc,#ffd9dc 4px,#fff 4px,#fff 8px);color:#a02a30;border:1px dashed var(--per)}
+[data-theme=dark] .cell.pp{background:#4a2530;color:#ffb3b8}
+.cell.sp{background:#ffb3b8}.cell.f{background:#c9f2ec;color:#07564c}.cell.o{background:var(--ovu);color:#fff}.cell.pms{background:#ffe9c2;color:#7a4b00}
+[data-theme=dark] .cell.f{background:#12403b;color:#9ef0e2}[data-theme=dark] .cell.pms{background:#4a3712;color:#ffd58a}
+.cell.today{outline:3px solid var(--acc)}.cell .dot{position:absolute;bottom:3px;width:5px;height:5px;border-radius:50%;background:var(--ink);opacity:.55}
+.leg{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--mut);margin-top:8px}.leg i{display:inline-block;width:11px;height:11px;border-radius:4px;margin-right:4px;vertical-align:-1px}
+input,select,textarea{width:100%;padding:11px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit}
+label{font-size:13px;color:var(--mut);display:block;margin:10px 0 4px}
+.list>div{display:flex;justify-content:space-between;align-items:center;padding:14px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.warn{background:#fff4d6;color:#6b4b00;border-radius:14px;padding:11px 13px;margin:8px 0;font-size:14px}
+[data-theme=dark] .warn{background:#3d3217;color:#ffd58a}
+.info{background:var(--acc2);color:var(--ink);border-radius:14px;padding:11px 13px;margin:8px 0;font-size:14px}
+.bar{height:10px;border-radius:9px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--acc)}
+.pain{display:flex;gap:5px;overflow-x:auto}.pain .chip{padding:7px 11px}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#2b2030;color:#fff;padding:10px 16px;border-radius:99px;font-size:14px;z-index:50;display:none}
+.pin{letter-spacing:10px;text-align:center;font-size:26px}
+.avatar{font-size:22px}
+.hide{display:none!important}
+#report{display:none}
+@media print{body>*:not(#sheet){display:none!important}#sheet .noprint{display:none!important}#sheet{position:static;display:block}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<nav id="nav"></nav>
+<div id="sheet"><div class="in" id="sheetIn"></div></div>
+<div id="toast"></div>
+<script>
+'use strict';
+/* ZYBUX Cycle — period & cycle health tracker. Version below shown in More > About. */
+const VERSION='1.0.0';
+const LS='zc_state_v1',LL='zc_local_v1';
+const jl=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+let S=jl(LS)||{profiles:{},entries:{}};
+let L=Object.assign({active:null,tab:'today',theme:'auto',discreet:false,cal:null,sync:{url:'',id:'',secret:'',last:0,msg:''},notified:{}},jl(LL)||{});
+let SH=null;            // current sheet {t:'log'|'prof'|...}
+let UNLOCK={};          // unlocked profiles this session
+let CT=[];              // contraction timer (session)
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const todayS=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const dn=s=>{const [y,m,d]=s.split('-').map(Number);return Math.round(Date.UTC(y,m-1,d)/864e5)};
+const sd=n=>new Date(n*864e5).toISOString().slice(0,10);
+const fmt=(n,o)=>new Date(n*864e5).toLocaleDateString('en-GB',Object.assign({timeZone:'UTC'},o||{day:'numeric',month:'short'}));
+const fmtL=n=>fmt(n,{weekday:'long',day:'numeric',month:'long'});
+const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
+function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',2200)}
+
+/* ---------- storage ---------- */
+let saveT=null,syncT=null;
+function save(){localStorage.setItem(LS,JSON.stringify(S));clearTimeout(syncT);if(L.sync.url&&L.sync.id)syncT=setTimeout(()=>syncNow(true),2500)}
+function saveL(){localStorage.setItem(LL,JSON.stringify(L))}
+const profs=()=>Object.values(S.profiles).filter(p=>!p.del).sort((a,b)=>a.created-b.created);
+const P=()=>{const p=S.profiles[L.active];return p&&!p.del?p:null};
+const age=p=>p.birthYear?new Date().getFullYear()-p.birthYear:99;
+const minor=p=>age(p)<16;
+function setProf(id,patch){S.profiles[id]=Object.assign({},S.profiles[id],patch,{u:Date.now()});save()}
+const ek=(pid,d)=>pid+'|'+d;
+const getE=(pid,d)=>{const e=S.entries[ek(pid,d)];return e&&!e.del?e:null};
+const isEmpty=e=>!(e.flow||e.pain||(e.sym&&e.sym.length)||(e.mood&&e.mood.length)||e.dis||(e.sex&&e.sex.length)||e.pill||e.ov||e.preg||e.bbt||e.wt||e.water||e.sleep||e.ex||e.meds||e.note||e.kicks);
+function setE(pid,d,fn){const k=ek(pid,d);const e=S.entries[k]&&!S.entries[k].del?Object.assign({},S.entries[k]):{pid,date:d};fn(e);e.u=Date.now();S.entries[k]=isEmpty(e)?{pid,date:d,del:true,u:e.u}:e;save()}
+const entriesOf=pid=>Object.values(S.entries).filter(e=>e.pid===pid&&!e.del).sort((a,b)=>a.date<b.date?-1:1);
+
+/* ---------- cycle engine ---------- */
+function calc(p){
+  const es=entriesOf(p.id),luteal=p.luteal||14;
+  const pd=es.filter(e=>e.flow>=2).map(e=>dn(e.date));
+  const periods=[];
+  for(const d of pd){const l=periods[periods.length-1];if(l&&d-l.end<=3){l.end=d}else periods.push({start:d,end:d})}
+  const out={has:periods.length>0,periods,luteal,es};
+  const defC=p.cycleLen||28,defP=p.periodLen||5;
+  const lens=[];for(let i=0;i<periods.length-1;i++)lens.push(periods[i+1].start-periods[i].start);
+  const good=lens.filter(l=>l>=18&&l<=60).slice(-6);
+  let w=0,s=0;good.forEach((l,i)=>{w+=i+1;s+=l*(i+1)});
+  out.lens=lens;out.avgC=good.length?Math.round(s/w):defC;
+  const pl=periods.map(x=>x.end-x.start+1).filter(x=>x>=1&&x<=12).slice(-6);
+  out.avgP=pl.length?Math.round(avg(pl)):defP;out.pl=pl;
+  out.var=good.length>1?Math.max(...good)-Math.min(...good):0;
+  out.good=good;
+  const map={};const rank={p:5,pp:4,o:3,f:2,pms:1,sp:6};
+  const mark=(n,t)=>{if(!map[n]||rank[t]>rank[map[n]])map[n]=t};
+  es.forEach(e=>{const n=dn(e.date);if(e.flow>=2)mark(n,'p');else if(e.flow===1)mark(n,'sp')});
+  const opk={};es.filter(e=>e.ov==='pos').forEach(e=>{opk[dn(e.date)]=1});
+  const today=dn(todayS());out.today=today;
+  out.ovs=[];
+  if(!periods.length){out.map=map;return out}
+  const starts=periods.map(x=>x.start);
+  let lsI=-1;starts.forEach((s,i)=>{if(s<=today)lsI=i});
+  if(lsI<0)lsI=0;
+  const ls=starts[lsI];out.ls=ls;out.cycleDay=today-ls+1;
+  // actual cycles (retro ovulation)
+  for(let i=0;i<starts.length-1;i++){
+    const s=starts[i],nx=starts[i+1];let ov=nx-luteal;
+    for(let d=s;d<nx;d++)if(opk[d]){ov=d+1;break}
+    out.ovs.push(ov);mark(ov,'o');for(let d=ov-5;d<=ov+1;d++)if(d!==ov&&d>s)mark(d,'f');
+  }
+  // forecast
+  let base=starts[starts.length-1]+out.avgC;
+  out.late=0;
+  if(base<today&&starts[starts.length-1]<=today){out.late=today-base;base=today}
+  out.nextStart=base;
+  let curStart=starts[starts.length-1];
+  const fc=[{s:curStart,nx:base,actual:true}];
+  for(let k=0;k<6;k++){fc.push({s:fc[k].nx,nx:fc[k].nx+out.avgC})}
+  fc.forEach((c,i)=>{
+    let ov=c.nx-luteal;
+    if(c.actual)for(let d=c.s;d<c.nx&&d<=today;d++)if(opk[d]){ov=d+1;break}
+    if(i===0)out.ov=ov;
+    mark(ov,'o');for(let d=ov-5;d<=ov+1;d++)if(d!==ov&&d>c.s+1)mark(d,'f');
+    for(let d=c.nx-5;d<c.nx;d++)mark(d,'pms');
+    if(!c.actual||false){for(let d=c.s;d<c.s+out.avgP;d++)mark(d,'pp')}
+  });
+  // next-period predicted days
+  for(let d=base;d<base+out.avgP;d++)mark(d,'pp');
+  out.map=map;
+  // phase today
+  const inP=map[today]==='p'||(out.cycleDay>=1&&out.cycleDay<=out.avgP&&today<base&&getE(p.id,sd(ls))&&true);
+  const ov=out.ov;
+  if(inP&&out.cycleDay<=Math.max(out.avgP,periods[lsI].end-ls+1))out.phase='menstrual';
+  else if(today===ov)out.phase='ovulation';
+  else if(today>=ov-5&&today<=ov+1)out.phase='fertile';
+  else if(today<ov-5)out.phase='follicular';
+  else out.phase='luteal';
+  out.dOv=today-ov;
+  return out;
+}
+const PH={menstrual:['Period','#e5484d'],follicular:['Follicular phase','#f5a524'],fertile:['Fertile window','#12a594'],ovulation:['Ovulation day','#7c5cff'],luteal:['Luteal phase','#d6409f']};
+function chance(c){const d=c.dOv;if(d>=-2&&d<=0)return['Very high','#12a594'];if((d>=-5&&d<=-3)||d===1)return['High','#2bb3a3'];return['Low','#7d6f85']}
+const TIPS={
+menstrual:['Heat on your lower belly can ease cramps. A warm bath or hot water bottle both work.','Iron-rich foods such as lentils, spinach and beans help replace what you lose in your period.','Gentle movement like walking or stretching often helps cramps more than lying still.','Change pads or tampons regularly, at least every 4 to 8 hours.'],
+follicular:['Energy often rises now. It is a good time for harder workouts or starting something new.','Your skin is often calmer in this phase. Keep up water and protein.','Estrogen is climbing, so many people feel more social and focused.'],
+fertile:['You are in your fertile window. Pregnancy is most likely in the days leading up to ovulation.','Cervical mucus often becomes clear and stretchy now. You can log it in your daily entry.','If trying to conceive, every other day during this window is a good rhythm.'],
+ovulation:['Ovulation is likely today or very close. Some people feel a mild one-sided twinge.','Your body temperature usually rises slightly just after ovulation. Log it if you measure.','This is the peak of your fertile window.'],
+luteal:['Progesterone rises, which can cause tiredness, bloating or cravings. Be kind to yourself.','Magnesium-rich foods like nuts, seeds and dark chocolate may ease PMS for some people.','Good sleep and regular meals can soften mood swings before your period.','Less caffeine and salt can reduce breast tenderness and bloating for some.']};
+const FRUIT={4:'poppy seed',5:'sesame seed',6:'lentil',7:'blueberry',8:'raspberry',9:'cherry',10:'strawberry',11:'fig',12:'lime',13:'lemon',14:'peach',15:'apple',16:'avocado',17:'pear',18:'bell pepper',19:'mango',20:'banana',21:'carrot',22:'papaya',23:'grapefruit',24:'sweetcorn',25:'cauliflower',26:'lettuce',27:'broccoli',28:'aubergine',29:'butternut squash',30:'cabbage',31:'coconut',32:'large squash',33:'pineapple',34:'cantaloupe melon',35:'honeydew melon',36:'romaine lettuce',37:'bunch of chard',38:'leek',39:'mini watermelon',40:'small pumpkin'};
+const PTIP={1:'First trimester: rest when you can, small frequent meals help nausea, and take folic acid as advised.',2:'Second trimester: energy often returns. Keep up gentle exercise and attend your scans.',3:'Third trimester: practise your birth plan, pack your bag and count baby movements daily.'};
+
+/* ---------- option lists ---------- */
+const SYM=[['cramps','Cramps','🤕'],['headache','Headache','🤯'],['bloating','Bloating','🎈'],['breast','Tender breasts','💗'],['back','Back pain','🪑'],['acne','Acne','🔴'],['fatigue','Fatigue','😴'],['nausea','Nausea','🤢'],['cravings','Cravings','🍫'],['insomnia','Insomnia','🌙'],['dizzy','Dizziness','💫'],['constip','Constipation','🚽'],['diarr','Diarrhoea','💧'],['hot','Hot flushes','🔥'],['joint','Joint pain','🦴'],['pelvic','Pelvic pain','⚡'],['hair','Hair changes','💇'],['libido','Low libido','🧊']];
+const MOOD=[['happy','Happy','😊'],['calm','Calm','😌'],['energetic','Energetic','⚡'],['confident','Confident','😎'],['sensitive','Sensitive','🥺'],['sad','Sad','😢'],['anxious','Anxious','😰'],['irritable','Irritable','😠'],['swings','Mood swings','🎭'],['stressed','Stressed','😫'],['low','Low energy','🪫'],['apathetic','Apathetic','😶']];
+const DIS=[['none','None'],['sticky','Sticky'],['creamy','Creamy'],['eggwhite','Egg white'],['watery','Watery'],['unusual','Unusual']];
+const SEX=[['prot','Protected sex'],['unprot','Unprotected sex'],['withdraw','Withdrawal'],['high','High sex drive'],['self','Masturbation'],['none','No sex']];
+const EX=[['none','Rest day'],['walk','Walking'],['run','Running'],['yoga','Yoga'],['gym','Gym'],['swim','Swimming'],['cycle','Cycling'],['dance','Dance']];
+const FLOW=[[1,'Spotting','💧'],[2,'Light','🩸'],[3,'Medium','🩸🩸'],[4,'Heavy','🩸🩸🩸']];
+const AV=['👩','👧','🧑','👵','👩‍🦰','👩‍🦱','👩🏽','👩🏾','🧕','🦋','🌸','🌙'];
+
+/* ---------- learn content ---------- */
+const LEARN=[
+['🌀','Understanding your cycle',['A cycle runs from the first day of one period to the day before the next. Many cycles are 21 to 35 days, and 28 is only an average.','There are four phases: menstrual (bleeding), follicular (the egg matures), ovulation (the egg is released) and luteal (the body prepares for a possible pregnancy).','The luteal phase is usually steady at about 12 to 16 days. Most of the variation between cycles comes from the first half.']],
+['🥚','Ovulation and fertile days',['An egg survives about 12 to 24 hours, but sperm can live up to 5 days. That is why the fertile window is roughly 5 days before ovulation plus ovulation day.','Signs include clear stretchy mucus, a positive ovulation test and a small rise in resting temperature afterwards.','Predictions are estimates. They are not a reliable way to prevent pregnancy.']],
+['😣','PMS and period pain',['PMS symptoms usually show in the week before a period and ease once bleeding starts.','Heat, gentle exercise, good sleep and regular meals help many people. Over-the-counter pain relief can help; follow the packet instructions.','See a doctor if pain stops you doing normal things, or if painkillers do not help.']],
+['📉','Irregular cycles',['Cycles that vary a lot are common in the first years after periods start, after pregnancy and approaching menopause.','Stress, big weight changes, intense exercise, illness and conditions like PCOS or thyroid problems can all change cycle length.','If your cycles are often shorter than 21 days, longer than 35 days, or you miss 3 periods in a row, speak to a doctor.']],
+['🥗','Eating well through the cycle',['Around your period, iron and vitamin C help you replace what you lose.','In the second half of the cycle, steady meals with protein and fibre can ease cravings and mood swings.','Drink water through the whole month. Dehydration can make headaches and cramps feel worse.']],
+['🏃','Exercise through the cycle',['Many people feel strongest in the follicular phase, so it suits harder training.','Before and during your period, lighter exercise such as walking, yoga or swimming often feels better.','Listen to your body. There is no rule that you must train less or more at any point.']],
+['👧','First period guide',['Most people get their first period between 9 and 15. Your first cycles can be irregular for a couple of years.','Keep pads in your bag. Blood can be red, pink or brown, and that is normal.','Talk to an adult you trust or a doctor if bleeding is very heavy, very painful, or lasts more than 8 days.']],
+['💊','Contraception basics',['There are many options, including the pill, implant, coil, injection and condoms. Condoms also protect against infections.','The pill must be taken at about the same time daily. If you miss one, read the leaflet or ask a pharmacist.','This app can remind you, but a doctor or sexual health clinic can help you choose what suits you.']],
+['🤰','Trying to conceive',['Have sex every day or every other day during your fertile window. Ovulation tests can help you spot it.','Folic acid before and during early pregnancy is recommended.','If you have been trying for 12 months (6 months if you are 35 or older) without success, see a doctor.']],
+['🤱','Pregnancy basics',['Pregnancy lasts about 40 weeks counted from the first day of your last period.','Go to your booked antenatal appointments and scans, and get advice on what to avoid eating and drinking.','Contact your midwife or doctor straight away for bleeding, severe pain, reduced baby movements or anything that worries you.']],
+['🌡','Perimenopause',['Perimenopause is the transition before periods stop and can start in the 40s. Cycles often become irregular.','Hot flushes, poor sleep, mood changes and heavier or lighter periods are common. Logging symptoms helps your doctor.','Help is available. Do not just put up with symptoms that affect your life.']],
+['🩺','When to see a doctor',['Very heavy bleeding (soaking a pad or tampon every hour for several hours), severe pain, bleeding between periods or after sex, or a period that suddenly stops.','Missed period with a positive test, or a late period when you could be pregnant and have severe one-sided pain.','Trust your instincts. This app gives information, not a diagnosis.']]];
+
+/* ---------- crypto / sync ---------- */
+const te=new TextEncoder(),td=new TextDecoder();
+const b64=buf=>{const a=new Uint8Array(buf);let s='';for(let i=0;i<a.length;i+=8192)s+=String.fromCharCode.apply(null,a.subarray(i,i+8192));return btoa(s)};
+const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const hex=buf=>Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
+let KC={};
+async function keys(secret,id){
+  const k=secret+'|'+id;if(KC[k])return KC[k];
+  const base=await crypto.subtle.importKey('raw',te.encode(secret),'PBKDF2',false,['deriveBits','deriveKey']);
+  const salt=l=>te.encode(l+':'+id);
+  const auth=hex(await crypto.subtle.deriveBits({name:'PBKDF2',salt:salt('auth'),iterations:150000,hash:'SHA-256'},base,256));
+  const enc=await crypto.subtle.deriveKey({name:'PBKDF2',salt:salt('enc'),iterations:150000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+  return KC[k]={auth,enc};
+}
+async function encryptObj(o,key){const iv=crypto.getRandomValues(new Uint8Array(12));const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,te.encode(JSON.stringify(o)));return b64(iv)+'.'+b64(ct)}
+async function decryptObj(s,key){const [i,c]=s.split('.');return JSON.parse(td.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(i)},key,unb64(c))))}
+function mergeState(r){
+  let ch=false;
+  for(const [k,v] of Object.entries(r.profiles||{})){const a=S.profiles[k];if(!a||(v.u||0)>(a.u||0)){S.profiles[k]=v;ch=true}}
+  for(const [k,v] of Object.entries(r.entries||{})){const a=S.entries[k];if(!a||(v.u||0)>(a.u||0)){S.entries[k]=v;ch=true}}
+  return ch;
+}
+let syncing=false;
+async function syncNow(quiet){
+  const c=L.sync;if(!c.url||!c.id||!c.secret||syncing)return;
+  if(!navigator.onLine){c.msg='Offline. Will sync when back online.';saveL();return}
+  syncing=true;c.msg='Syncing…';
+  try{
+    const {auth,enc}=await keys(c.secret,c.id);
+    for(let n=0;n<3;n++){
+      const r=await fetch(c.url.replace(/\/$/,'')+'/api/data?id='+encodeURIComponent(c.id),{headers:{'X-Auth':auth}});
+      if(r.status===401)throw new Error('Wrong family secret.');
+      if(r.status===404)throw new Error('Family not found on server.');
+      if(!r.ok)throw new Error('Server error '+r.status);
+      const j=await r.json();
+      if(j.data){const remote=await decryptObj(j.data,enc);mergeState(remote)}
+      localStorage.setItem(LS,JSON.stringify(S));
+      const body=JSON.stringify({id:c.id,rev:j.rev,data:await encryptObj(S,enc)});
+      const w=await fetch(c.url.replace(/\/$/,'')+'/api/data',{method:'PUT',headers:{'X-Auth':auth,'Content-Type':'application/json'},body});
+      if(w.status===409)continue;
+      if(!w.ok)throw new Error('Save failed '+w.status);
+      c.last=Date.now();c.msg='Synced '+new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});break;
+    }
+  }catch(e){c.msg='Sync problem: '+e.message}
+  syncing=false;saveL();if(!SH||SH.t==='page'&&SH.v==='sync')render();
+}
+async function createFamily(url,secret){
+  const id=uid()+uid();const {auth}=await keys(secret,id);
+  const r=await fetch(url.replace(/\/$/,'')+'/api/create',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,auth})});
+  if(!r.ok)throw new Error('Could not create (status '+r.status+')');
+  L.sync={url,id,secret,last:0,msg:'Created'};saveL();await syncNow();
+}
+async function hashPin(pid,pin){return hex(await crypto.subtle.digest('SHA-256',te.encode('zc|'+pid+'|'+pin)))}
+
+/* ---------- reminders ---------- */
+function alerts(p,c){
+  const a=[],rem=p.rem||{};
+  if(p.mode==='pregnant')return a;
+  if(c.has){
+    const dn2=c.nextStart-c.today;
+    if(c.late>0)a.push(['⏰','Your period is '+c.late+' day'+(c.late>1?'s':'')+' late. Log it when it starts.','w']);
+    else if(rem.period!==0&&dn2>=0&&dn2<=3)a.push(['🩸','Period expected '+(dn2===0?'today':'in '+dn2+' day'+(dn2>1?'s':'')),'i']);
+    const fs=c.ov-5-c.today;
+    if(rem.fertile!==0&&!minor(p)&&fs>=0&&fs<=2&&p.mode!=='menopause')a.push(['🌿','Fertile window '+(fs===0?'starts today':'starts in '+fs+' day'+(fs>1?'s':'')),'i']);
+    if(c.late>=7)a.push(['🩺','A period more than a week late can be normal, but consider a pregnancy test or speaking to a doctor.','w']);
+    const last3=c.lens.slice(-3);
+    if(last3.length===3&&last3.every(l=>l<21||l>35))a.push(['🩺','Your last 3 cycles were outside 21 to 35 days. Consider mentioning this to a doctor.','w']);
+    const lp=c.periods[c.periods.length-1];if(lp&&lp.end-lp.start+1>8)a.push(['🩺','Your last period lasted more than 8 days. If this keeps happening, see a doctor.','w']);
+  }
+  const e=getE(p.id,todayS())||{};
+  if(rem.pill&&!e.pill)a.push(['💊','Pill reminder: not yet logged today'+(rem.pillTime?' (usually '+rem.pillTime+')':''),'i']);
+  if(rem.water&&(e.water||0)<6)a.push(['💧','Drink some water. You have logged '+(e.water||0)+' glasses today.','i']);
+  if(rem.log!==0&&!getE(p.id,todayS())&&new Date().getHours()>=18)a.push(['📝','You have not logged anything today.','i']);
+  return a;
+}
+function notifyOnce(p,list){
+  if(!('Notification' in window)||Notification.permission!=='granted')return;
+  list.forEach(([i,t])=>{const k=todayS()+p.id+t;if(L.notified[k])return;L.notified[k]=1;try{new Notification('ZYBUX Cycle',{body:t})}catch(e){}});
+  const keys2=Object.keys(L.notified);if(keys2.length>200)keys2.slice(0,100).forEach(k=>delete L.notified[k]);saveL();
+}
+
+/* ---------- rendering ---------- */
+function applyTheme(){
+  const t=L.theme==='auto'?(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'):L.theme;
+  document.documentElement.dataset.theme=t;document.body.classList.toggle('discreet',!!L.discreet);
+}
+function render(){
+  applyTheme();
+  const app=$('#app'),nav=$('#nav');
+  const p=P();
+  if(!p&&profs().length){const f=profs()[0];L.active=f.id;saveL();return render()}
+  if(!p){SH={t:'prof',first:true};app.innerHTML='';nav.innerHTML='';return renderSheet()}
+  if(p.pin&&!UNLOCK[p.id]){SH={t:'pin',pid:p.id};app.innerHTML='';nav.innerHTML='';return renderSheet()}
+  const c=calc(p);
+  let h=`<div class="top"><h1>${L.discreet?'📅 Calendar':'🌸 ZYBUX Cycle'}</h1><span class="mut">${esc(L.sync.id&&L.sync.msg?L.sync.msg:'')}</span></div>`;
+  h+=`<div class="profs">${profs().map(x=>`<div class="pchip ${x.id===p.id?'on':''}" data-a="switch" data-v="${x.id}"><span class="avatar">${esc(x.avatar||'👩')}</span>${esc(x.name)}${x.pin?' 🔒':''}</div>`).join('')}<div class="pchip" data-a="addprof">＋ Add</div></div>`;
+  if(L.tab==='today')h+=todayView(p,c);
+  else if(L.tab==='cal')h+=calView(p,c);
+  else if(L.tab==='ins')h+=insView(p,c);
+  else h+=moreView(p,c);
+  app.innerHTML=h;
+  nav.innerHTML=`<div class="in">${[['today','🏠','Today'],['cal','📅','Calendar'],['log','＋',''],['ins','📊','Insights'],['more','☰','More']].map(([k,i,l])=>k==='log'?`<button class="plus" data-a="log" data-v="${todayS()}"><b>${i}</b></button>`:`<button class="${L.tab===k?'on':''}" data-a="tab" data-v="${k}"><b>${i}</b>${l}</button>`).join('')}</div>`;
+  if(SH)renderSheet();else{$('#sheet').classList.remove('show')}
+}
+function ringSvg(frac,col,sub){
+  const r=92,C=2*Math.PI*r;
+  return `<svg viewBox="0 0 210 210" width="210" height="210"><circle cx="105" cy="105" r="${r}" fill="none" stroke="var(--line)" stroke-width="14"/><circle cx="105" cy="105" r="${r}" fill="none" stroke="${col}" stroke-width="14" stroke-linecap="round" stroke-dasharray="${C*Math.min(1,Math.max(.02,frac))} ${C}" transform="rotate(-90 105 105)"/></svg>`;
+}
+function todayView(p,c){
+  const t=todayS(),tn=dn(t),e=getE(p.id,t)||{};
+  let h='';
+  const al=alerts(p,c);notifyOnce(p,al);
+  if(p.mode==='pregnant'&&p.lmp){
+    const days=tn-dn(p.lmp),wk=Math.floor(days/7),d=days%7,due=dn(p.lmp)+280,tri=wk<13?1:wk<27?2:3;
+    const fr=FRUIT[Math.min(40,Math.max(4,wk))];
+    h+=`<div class="card" style="text-align:center"><div class="mut">Pregnancy</div><div class="big" style="font-size:34px">Week ${wk}</div><div class="mut">${d} day${d===1?'':'s'} · Trimester ${tri}</div><div class="bar" style="margin:12px 0"><i style="width:${Math.min(100,days/280*100)}%"></i></div><div>Due <b>${fmtL(due)}</b></div><div class="mut">${Math.max(0,due-tn)} days to go</div>${fr?`<div class="info" style="margin-top:12px">Your baby is about the size of a <b>${fr}</b> 🍼</div>`:''}<div class="mut" style="margin-top:8px">${PTIP[tri]}</div></div>`;
+    h+=`<div class="g"><button class="btn alt" data-a="page" data-v="kicks">👶 Kick counter</button><button class="btn alt" data-a="page" data-v="contr">⏱ Contractions</button></div>`;
+  }else if(!c.has){
+    h+=`<div class="card" style="text-align:center"><div class="big">Welcome ${esc(p.name)} 👋</div><p class="mut">Log the first day of your last period to start predictions.</p><button class="btn" data-a="addperiod">Add last period</button></div>`;
+  }else{
+    const ph=PH[c.phase],dnx=c.nextStart-c.today;
+    let main,sub;
+    if(c.late>0){main='Late';sub=c.late+' day'+(c.late>1?'s':'')}
+    else if(c.phase==='menstrual'){main='Period';sub='Day '+c.cycleDay}
+    else{main=dnx+'';sub='day'+(dnx===1?'':'s')+' until period'}
+    h+=`<div class="card" style="text-align:center"><div class="ring">${ringSvg(c.cycleDay/c.avgC,ph[1])}<div class="mid"><div class="mut">Cycle day ${c.cycleDay}</div><div class="big" style="font-size:40px;line-height:1.1">${main}</div><div>${sub}</div><div style="color:${ph[1]};font-weight:700;margin-top:4px">${ph[0]}</div></div></div>
+    <div class="row" style="justify-content:center;gap:8px"><button class="btn" data-a="startnow">🩸 Period started today</button><button class="btn alt" data-a="log" data-v="${t}">Log today</button></div></div>`;
+    if(al.length)h+=al.map(a=>`<div class="${a[2]==='w'?'warn':'info'}">${a[0]} ${esc(a[1])}</div>`).join('');
+    const showFert=!minor(p)&&p.mode!=='menopause';
+    h+=`<div class="g"><div class="card"><div class="mut">Next period</div><div class="big">${fmt(c.nextStart)}</div><div class="mut">${c.late>0?'late':'in '+dnx+' days'}</div></div>`;
+    h+=showFert?`<div class="card"><div class="mut">Ovulation</div><div class="big">${fmt(c.ov)}</div><div class="mut">${c.ov<c.today?'passed':'in '+(c.ov-c.today)+' days'}</div></div>`:`<div class="card"><div class="mut">Avg cycle</div><div class="big">${c.avgC} days</div></div>`;
+    h+='</div>';
+    if(showFert){const ch=chance(c);h+=`<div class="g"><div class="card"><div class="mut">Fertile window</div><div class="big" style="font-size:18px">${fmt(c.ov-5)} – ${fmt(c.ov+1)}</div></div><div class="card"><div class="mut">Chance of pregnancy today</div><div class="big" style="font-size:20px;color:${ch[1]}">${ch[0]}</div></div></div><div class="mut" style="margin:-4px 4px 8px">Estimates only. Not contraception.</div>`}
+  }
+  if(p.mode==='pregnant'&&al.length)h+=al.map(a=>`<div class="info">${a[0]} ${esc(a[1])}</div>`).join('');
+  // today's quick log
+  h+=`<div class="card"><div class="row sp"><h3>Today</h3><button class="btn sm alt" data-a="log" data-v="${t}">Edit</button></div>`;
+  const bits=[];if(e.flow)bits.push(FLOW.find(f=>f[0]===e.flow)[1]+' flow');if(e.pain)bits.push('Pain '+e.pain+'/10');(e.sym||[]).forEach(s=>{const f=SYM.find(x=>x[0]===s);if(f)bits.push(f[2]+' '+f[1])});(e.mood||[]).forEach(s=>{const f=MOOD.find(x=>x[0]===s);if(f)bits.push(f[2]+' '+f[1])});if(e.bbt)bits.push('🌡 '+e.bbt+'°C');if(e.pill)bits.push('💊 Pill taken');
+  h+=bits.length?`<div class="chips">${bits.map(b=>`<span class="chip on">${esc(b)}</span>`).join('')}</div>`:`<div class="mut">Nothing logged yet. Tap the + button to add symptoms, mood and more.</div>`;
+  h+=`<div class="row sp" style="margin-top:12px"><span>💧 Water: <b>${e.water||0}</b> glasses</span><span><button class="btn sm alt" data-a="inc" data-f="water" data-v="-1">−</button> <button class="btn sm" data-a="inc" data-f="water" data-v="1">＋</button></span></div></div>`;
+  if(c.has&&c.phase&&p.mode!=='pregnant'){const tp=TIPS[c.phase];h+=`<div class="card"><h3>💡 Today's insight</h3><div>${tp[(c.today)%tp.length]}</div></div>`}
+  return h;
+}
+function calView(p,c){
+  const now=new Date();let m=L.cal||{y:now.getFullYear(),m:now.getMonth()};
+  const first=new Date(Date.UTC(m.y,m.m,1)),dim=new Date(Date.UTC(m.y,m.m+1,0)).getUTCDate();
+  const off=(first.getUTCDay()+6)%7,t=todayS(),tn=dn(t);
+  let h=`<div class="row sp"><button class="btn sm alt" data-a="calnav" data-v="-1">‹</button><h2 style="margin:0">${first.toLocaleDateString('en-GB',{month:'long',year:'numeric',timeZone:'UTC'})}</h2><button class="btn sm alt" data-a="calnav" data-v="1">›</button></div><div class="cal" style="margin-top:10px">`;
+  ['M','T','W','T','F','S','S'].forEach(x=>h+=`<div class="h">${x}</div>`);
+  for(let i=0;i<off;i++)h+='<div></div>';
+  const fertOK=!minor(p)&&p.mode!=='menopause'&&p.mode!=='pregnant';
+  for(let d=1;d<=dim;d++){
+    const s=m.y+'-'+pad(m.m+1)+'-'+pad(d),n=dn(s);let ty=(c.map||{})[n]||'';
+    if(!fertOK&&(ty==='f'||ty==='o'||ty==='pms'&&false))ty='';
+    if(p.mode==='pregnant'&&ty!=='p')ty='';
+    const e=getE(p.id,s);
+    h+=`<div class="cell ${ty} ${n===tn?'today':''}" data-a="log" data-v="${s}">${d}${e&&!['p'].includes(ty)?'<span class="dot"></span>':''}</div>`;
+  }
+  h+=`</div><div class="leg"><span><i style="background:var(--per)"></i>Period</span><span><i style="background:#ffd9dc;border:1px dashed var(--per)"></i>Predicted</span>${fertOK?'<span><i style="background:#c9f2ec"></i>Fertile</span><span><i style="background:var(--ovu)"></i>Ovulation</span>':''}<span><i style="background:#ffe9c2"></i>PMS</span><span><i style="background:var(--ink);opacity:.5;border-radius:50%"></i>Logged</span></div>`;
+  h+=`<div class="row" style="margin-top:14px"><button class="btn alt block" data-a="addperiod">＋ Add a period (past or current)</button></div>`;
+  if(c.has){const pastN=c.periods.slice(-4).reverse();h+=`<h2>Recent periods</h2><div class="card">${pastN.map(x=>`<div class="row sp" style="padding:6px 0"><span>${fmt(x.start)} – ${fmt(x.end)}</span><span class="mut">${x.end-x.start+1} days</span></div>`).join('')}</div>`}
+  return h;
+}
+function svgBars(vals,avgv){
+  if(!vals.length)return '';const W=320,H=130,bw=Math.min(28,(W-20)/vals.length-6),mx=Math.max(40,...vals)+4;
+  let s=`<svg viewBox="0 0 ${W} ${H+20}" width="100%">`;
+  vals.forEach((v,i)=>{const x=14+i*((W-20)/vals.length),h=v/mx*H;s+=`<rect x="${x}" y="${H-h}" width="${bw}" height="${h}" rx="5" fill="${v<21||v>35?'#f5a524':'var(--acc)'}"/><text x="${x+bw/2}" y="${H-h-4}" font-size="10" text-anchor="middle" fill="var(--mut)">${v}</text>`});
+  const ay=H-avgv/mx*H;s+=`<line x1="0" x2="${W}" y1="${ay}" y2="${ay}" stroke="var(--mut)" stroke-dasharray="4 4"/></svg>`;return s;
+}
+function svgLine(pts,ovx){
+  if(pts.length<2)return '<div class="mut">Log your temperature on at least 2 days to see the chart.</div>';
+  const W=320,H=130,xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs,x0+1),y0=Math.min(...ys)-.1,y1=Math.max(...ys)+.1;
+  const X=x=>14+(x-x0)/(x1-x0)*(W-28),Y=y=>H-(y-y0)/(y1-y0)*(H-10)-4;
+  let s=`<svg viewBox="0 0 ${W} ${H+16}" width="100%"><polyline fill="none" stroke="var(--acc)" stroke-width="2.5" points="${pts.map(p=>X(p[0])+','+Y(p[1])).join(' ')}"/>`;
+  pts.forEach(p=>s+=`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="3.5" fill="var(--acc)"/>`);
+  if(ovx!=null&&ovx>=x0&&ovx<=x1)s+=`<line x1="${X(ovx)}" x2="${X(ovx)}" y1="0" y2="${H}" stroke="var(--ovu)" stroke-dasharray="4 4"/>`;
+  s+=`<text x="2" y="${H+12}" font-size="10" fill="var(--mut)">day ${x0}</text><text x="${W-2}" y="${H+12}" font-size="10" text-anchor="end" fill="var(--mut)">day ${x1}</text><text x="2" y="10" font-size="10" fill="var(--mut)">${y1.toFixed(1)}°</text></svg>`;return s;
+}
+function insView(p,c){
+  const es=c.es;let h='<h2 style="margin-top:4px">Insights</h2>';
+  if(!c.has)return h+'<div class="card mut">Log at least one period to see insights. Two or more periods unlock cycle length analysis.</div>';
+  const reg=c.good.length<2?'Not enough data':c.var<=4?'Regular':c.var<=9?'Slightly variable':'Irregular';
+  h+=`<div class="g"><div class="card"><div class="mut">Average cycle</div><div class="big">${c.avgC} days</div></div><div class="card"><div class="mut">Average period</div><div class="big">${c.avgP} days</div></div><div class="card"><div class="mut">Regularity</div><div class="big" style="font-size:18px">${reg}</div><div class="mut">${c.good.length>1?'Varies by '+c.var+' days':''}</div></div><div class="card"><div class="mut">Periods logged</div><div class="big">${c.periods.length}</div></div></div>`;
+  const ls=c.lens.slice(-12);
+  h+=`<div class="card"><h3>Cycle history</h3>${ls.length?svgBars(ls,c.avgC):'<div class="mut">You need two periods to see a cycle length.</div>'}<div class="mut">Dashed line is your average. Orange bars are outside 21 to 35 days.</div></div>`;
+  if(c.pl.length)h+=`<div class="card"><h3>Period length</h3><div class="chips">${c.pl.map(x=>`<span class="chip on">${x} days</span>`).join('')}</div></div>`;
+  // symptoms patterns
+  const starts=c.periods.map(x=>x.start);const cnt={},days={},mcnt={};let logged=0;
+  es.forEach(e=>{const n=dn(e.date);let s0=null;starts.forEach(s=>{if(s<=n)s0=s});const cd=s0==null?null:n-s0+1;
+    (e.sym||[]).forEach(k=>{cnt[k]=(cnt[k]||0)+1;if(cd&&cd<=60)(days[k]=days[k]||[]).push(cd)});(e.mood||[]).forEach(k=>mcnt[k]=(mcnt[k]||0)+1)});
+  const topS=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,6);
+  if(topS.length)h+=`<div class="card"><h3>Top symptoms</h3>${topS.map(([k,v])=>{const f=SYM.find(x=>x[0]===k)||[k,k,''];const dd=(days[k]||[]).sort((a,b)=>a-b);const med=dd.length?dd[Math.floor(dd.length/2)]:null;return `<div class="row sp" style="padding:5px 0"><span>${f[2]} ${f[1]}</span><span class="mut">${v}× ${med?'· usually day '+med:''}</span></div>`}).join('')}</div>`;
+  const topM=Object.entries(mcnt).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  if(topM.length)h+=`<div class="card"><h3>Mood patterns</h3><div class="chips">${topM.map(([k,v])=>{const f=MOOD.find(x=>x[0]===k)||[k,k,''];return `<span class="chip">${f[2]} ${f[1]} · ${v}</span>`}).join('')}</div></div>`;
+  const pains=es.filter(e=>e.pain).map(e=>e.pain);if(pains.length)h+=`<div class="card"><h3>Pain</h3><div>Average pain on logged days: <b>${avg(pains).toFixed(1)}/10</b> (${pains.length} days)</div></div>`;
+  // temp chart current cycle
+  const cs=c.ls,pts=es.filter(e=>e.bbt&&dn(e.date)>=cs).map(e=>[dn(e.date)-cs+1,parseFloat(e.bbt)]).filter(x=>x[1]>30&&x[1]<43);
+  h+=`<div class="card"><h3>Temperature this cycle</h3>${svgLine(pts,c.ov-cs+1)}<div class="mut">Purple line is the predicted ovulation day.</div></div>`;
+  const rec=es.filter(e=>dn(e.date)>=c.today-30);const w=rec.filter(e=>e.water).map(e=>e.water),sl=rec.filter(e=>e.sleep).map(e=>parseFloat(e.sleep));
+  if(w.length||sl.length)h+=`<div class="card"><h3>Last 30 days</h3>${w.length?`<div>💧 Water: <b>${avg(w).toFixed(1)}</b> glasses/day</div>`:''}${sl.length?`<div>😴 Sleep: <b>${avg(sl).toFixed(1)}</b> hours/night</div>`:''}</div>`;
+  h+=`<button class="btn alt block" data-a="page" data-v="report">🩺 Doctor report (print or save as PDF)</button>`;
+  return h;
+}
+function moreView(p,c){
+  const row=(i,t,a,v,s)=>`<div data-a="${a}" data-v="${v||''}"><span>${i} ${t}${s?`<div class="mut">${s}</div>`:''}</span><span class="mut">›</span></div>`;
+  return `<h2 style="margin-top:4px">More</h2><div class="card list">
+  ${row('👨‍👩‍👧','Family & profiles','page','profiles',profs().length+' profile'+(profs().length>1?'s':''))}
+  ${row('⚙️','Edit '+esc(p.name)+"'s settings",'editprof',p.id)}
+  ${row('🔔','Reminders','page','rem')}
+  ${row('📚','Learn & health library','page','learn')}
+  ${row('🤰','Pregnancy tools','page','preg')}
+  ${row('🔒','Privacy & lock','page','priv')}
+  ${row('☁️','Cloud sync','page','sync',L.sync.id?esc(L.sync.msg||'Connected'):'Not set up')}
+  ${row('💾','Backup, export & import','page','backup')}
+  ${row('🎨','Appearance','page','look')}
+  ${row('ℹ️','About & updates','page','about','Version '+VERSION)}</div>`;
+}
+
+/* ---------- sheets ---------- */
+function sheetHead(title,back){return `<div class="row sp noprint" style="margin-bottom:8px"><button class="btn sm alt" data-a="${back||'close'}">‹ Back</button><h1>${title}</h1><span style="width:60px"></span></div>`}
+function chipsHtml(list,sel,field,multi){return `<div class="chips">${list.map(([k,l,ic])=>{const on=multi?(sel||[]).includes(k):sel===k;return `<span class="chip ${on?'on':''}" data-a="${multi?'chip':'one'}" data-f="${field}" data-v="${k}">${ic?ic+' ':''}${l}</span>`}).join('')}</div>`}
+function renderSheet(){
+  const el=$('#sheet'),inn=$('#sheetIn');if(!SH){el.classList.remove('show');return}
+  const p=P();let h='';const t=SH.t;
+  if(t==='log')h=logSheet(p);
+  else if(t==='prof')h=profForm();
+  else if(t==='pin')h=pinSheet();
+  else if(t==='period')h=periodForm();
+  else if(t==='page')h=pageSheet(SH.v,p);
+  el.classList.add('show');inn.innerHTML=h;
+}
+function logSheet(p){
+  const d=SH.d,n=dn(d),e=getE(p.id,d)||{},ad=!minor(p);
+  let h=`<div class="row sp"><button class="btn sm alt" data-a="close">✕ Close</button><div style="text-align:center"><b>${fmtL(n)}</b></div><span style="width:70px"></span></div>
+  <div class="row sp" style="margin:10px 0"><button class="btn sm line" data-a="day" data-v="-1">‹ Previous</button><button class="btn sm line" data-a="day" data-v="1">Next ›</button></div>`;
+  if(p.mode!=='pregnant')h+=`<div class="card"><h3>🩸 Period flow</h3>${chipsHtml(FLOW,e.flow,'flow',false)}</div>`;
+  h+=`<div class="card"><h3>Pain level</h3><div class="pain">${[1,2,3,4,5,6,7,8,9,10].map(i=>`<span class="chip ${e.pain===i?'on':''}" data-a="one" data-f="pain" data-v="${i}">${i}</span>`).join('')}</div></div>
+  <div class="card"><h3>Symptoms</h3>${chipsHtml(SYM,e.sym,'sym',true)}</div>
+  <div class="card"><h3>Mood</h3>${chipsHtml(MOOD,e.mood,'mood',true)}</div>
+  <div class="card"><h3>Vaginal discharge</h3>${chipsHtml(DIS.map(x=>[x[0],x[1]]),e.dis,'dis',false)}</div>`;
+  if(ad)h+=`<div class="card"><h3>Sexual activity</h3>${chipsHtml(SEX.map(x=>[x[0],x[1]]),e.sex,'sex',true)}</div>`;
+  h+=`<div class="card"><h3>Pills & tests</h3><div class="chips"><span class="chip ${e.pill?'on':''}" data-a="tog" data-f="pill">💊 Pill taken</span></div>`;
+  if(ad)h+=`<label>Ovulation test</label>${chipsHtml([['neg','Negative'],['pos','Positive']],e.ov,'ov',false)}<label>Pregnancy test</label>${chipsHtml([['neg','Negative'],['pos','Positive']],e.preg,'preg',false)}`;
+  h+=`</div><div class="card"><h3>Body</h3><div class="g"><div><label>Temperature (°C)</label><input type="number" step="0.01" inputmode="decimal" value="${e.bbt||''}" data-c="num" data-f="bbt"></div><div><label>Weight (kg)</label><input type="number" step="0.1" inputmode="decimal" value="${e.wt||''}" data-c="num" data-f="wt"></div></div></div>
+  <div class="card"><h3>Lifestyle</h3><div class="row sp"><span>💧 Water (glasses)</span><span><button class="btn sm alt" data-a="inc" data-f="water" data-v="-1">−</button> <b style="margin:0 6px">${e.water||0}</b> <button class="btn sm" data-a="inc" data-f="water" data-v="1">＋</button></span></div>
+  <label>Sleep (hours)</label><input type="number" step="0.25" inputmode="decimal" value="${e.sleep||''}" data-c="num" data-f="sleep"><label>Exercise</label>${chipsHtml(EX,e.ex,'ex',false)}<label>Medication / supplements</label><input type="text" value="${esc(e.meds||'')}" data-c="txt" data-f="meds" placeholder="e.g. folic acid, ibuprofen"></div>
+  <div class="card"><h3>Notes</h3><textarea rows="3" data-c="txt" data-f="note" placeholder="Anything else to remember…">${esc(e.note||'')}</textarea></div>
+  <button class="btn block" data-a="close">Done</button>`;
+  return h;
+}
+function profForm(){
+  const ed=SH.id?S.profiles[SH.id]:null,x=ed||{avatar:'👩',cycleLen:28,periodLen:5,mode:'track'};
+  const first=SH.first;
+  return (first?`<div style="text-align:center;margin:20px 0"><div style="font-size:50px">🌸</div><h1>Welcome to ZYBUX Cycle</h1><p class="mut">Create the first profile. You can add family members (like mum and daughter) afterwards, each with their own private data.</p></div>`:sheetHead(ed?'Edit profile':'New profile'))+
+  `<div class="card"><label>Name</label><input id="f_name" value="${esc(x.name||'')}" placeholder="e.g. Mum, Aisha"><label>Avatar</label><div class="chips" id="f_av">${AV.map(a=>`<span class="chip ${a===x.avatar?'on':''}" data-a="pickav" data-v="${a}">${a}</span>`).join('')}</div>
+  <label>Year of birth</label><input id="f_by" type="number" inputmode="numeric" placeholder="e.g. 1990" value="${x.birthYear||''}">
+  <label>What would you like to do?</label><select id="f_mode"><option value="track" ${x.mode==='track'?'selected':''}>Track my cycle</option><option value="ttc" ${x.mode==='ttc'?'selected':''}>Get pregnant</option><option value="pregnant" ${x.mode==='pregnant'?'selected':''}>Track my pregnancy</option><option value="menopause" ${x.mode==='menopause'?'selected':''}>Perimenopause / menopause</option></select>
+  <div class="g"><div><label>Usual cycle length</label><input id="f_cl" type="number" inputmode="numeric" value="${x.cycleLen||28}"></div><div><label>Usual period length</label><input id="f_pl" type="number" inputmode="numeric" value="${x.periodLen||5}"></div></div>
+  ${ed?'':`<label>First day of last period</label><input id="f_lp" type="date" max="${todayS()}">`}
+  <label>Pregnancy: first day of last period (only if pregnant)</label><input id="f_lmp" type="date" value="${x.lmp||''}">
+  <label>Profile PIN (optional, 4 digits)</label><input id="f_pin" class="pin" type="password" inputmode="numeric" maxlength="4" placeholder="${x.pin?'PIN set. Type new to change':'••••'}"></div>
+  <button class="btn block" data-a="saveprof" data-v="${SH.id||''}">${ed?'Save':'Create profile'}</button>
+  ${ed&&profs().length>1?`<button class="btn danger block" style="margin-top:10px" data-a="delprof" data-v="${SH.id}">Delete this profile and its data</button>`:''}`;
+}
+function pinSheet(){const p=S.profiles[SH.pid];return `<div style="text-align:center;margin-top:60px"><div style="font-size:50px">🔒</div><h1>${esc(p.name)}</h1><p class="mut">Enter PIN to open this profile</p><input id="pinin" class="pin" type="password" inputmode="numeric" maxlength="4" autofocus><p id="pinerr" class="mut"></p><button class="btn block" data-a="pinok">Unlock</button>${profs().length>1?`<button class="btn line block" style="margin-top:10px" data-a="pinother">Switch to another profile</button>`:''}</div>`}
+function periodForm(){const t=todayS();return sheetHead('Add a period')+`<div class="card"><label>First day of period</label><input id="pd_s" type="date" max="${t}" value="${t}"><label>Last day of bleeding (leave empty if still ongoing)</label><input id="pd_e" type="date" max="${t}"><label>Flow</label><select id="pd_f"><option value="2">Light</option><option value="3" selected>Medium</option><option value="4">Heavy</option></select></div><button class="btn block" data-a="saveperiod">Save period</button>`}
+function pageSheet(v,p){
+  const back=['profiles','rem','learn','preg','priv','sync','backup','look','about','report'].includes(v)?'close':'page';
+  if(v==='profiles')return sheetHead('Family & profiles')+`<div class="card list">${profs().map(x=>`<div data-a="editprof" data-v="${x.id}"><span>${esc(x.avatar)} ${esc(x.name)}${x.id===p.id?' (open)':''}<div class="mut">${x.pin?'PIN protected · ':''}${{track:'Cycle tracking',ttc:'Trying to conceive',pregnant:'Pregnancy',menopause:'Perimenopause'}[x.mode]||''}</div></span><span class="mut">Edit ›</span></div>`).join('')}</div><button class="btn block" data-a="addprof">＋ Add family member</button><div class="info">Each profile keeps its own data. Add a PIN to a profile so only that person can open it. With cloud sync, every family device sees the same profiles.</div>`;
+  if(v==='rem'){const r=p.rem||{};const tg=(k,l)=>`<div class="row sp" style="padding:8px 0"><span>${l}</span><span class="chip ${r[k]!==undefined?(r[k]?'on':''):(['period','fertile','log'].includes(k)?'on':'')}" data-a="remtog" data-v="${k}">${r[k]===undefined?(['period','fertile','log'].includes(k)?'On':'Off'):(r[k]?'On':'Off')}</span></div>`;
+    return sheetHead('Reminders')+`<div class="card">${tg('period','🩸 Period coming soon')}${tg('fertile','🌿 Fertile window')}${tg('log','📝 Evening log reminder')}${tg('pill','💊 Pill reminder')}${tg('water','💧 Water reminder')}<label>Pill time</label><input type="time" value="${r.pillTime||'08:00'}" data-c="pilltime"></div><button class="btn alt block" data-a="notifperm">Allow phone notifications</button><div class="info">Reminders appear on your Today screen and as notifications when the app is opened. Reminders while the app is closed need a push server, planned for a future version.</div>`}
+  if(v==='learn')return sheetHead('Health library')+`<div class="card list">${LEARN.map((a,i)=>`<div data-a="page" data-v="art${i}"><span>${a[0]} ${a[1]}</span><span class="mut">›</span></div>`).join('')}</div><div class="mut">General information only. It is not medical advice.</div>`;
+  if(v&&v.startsWith('art')){const a=LEARN[+v.slice(3)];return sheetHead(a[0]+' '+a[1],'page_learn')+`<div class="card">${a[2].map(x=>`<p>${x}</p>`).join('')}</div><div class="mut">General information only. Speak to a doctor about your own health.</div>`}
+  if(v==='preg'){return sheetHead('Pregnancy tools')+`<div class="card list"><div data-a="page" data-v="due"><span>📅 Due date calculator</span><span class="mut">›</span></div><div data-a="page" data-v="kicks"><span>👶 Kick counter</span><span class="mut">›</span></div><div data-a="page" data-v="contr"><span>⏱ Contraction timer</span><span class="mut">›</span></div></div>`}
+  if(v==='due')return sheetHead('Due date calculator','page_preg')+`<div class="card"><label>First day of last period</label><input type="date" id="due_l" max="${todayS()}"><label>Usual cycle length</label><input type="number" id="due_c" value="28"><button class="btn block" style="margin-top:12px" data-a="calcdue">Calculate</button><div id="due_r"></div></div>`;
+  if(v==='kicks'){const e=getE(p.id,todayS())||{};return sheetHead('Kick counter','page_preg')+`<div class="card" style="text-align:center"><div class="mut">Movements today</div><div class="big" style="font-size:60px">${e.kicks||0}</div><button class="btn block" style="font-size:20px;padding:18px" data-a="inc" data-f="kicks" data-v="1">👶 Count a movement</button><button class="btn line sm" style="margin-top:10px" data-a="inc" data-f="kicks" data-v="-1">Undo</button></div><div class="info">Get to know your baby's usual pattern. If movements slow down or change, contact your midwife or maternity unit the same day.</div>`}
+  if(v==='contr'){const run=CT.length&&!CT[CT.length-1].end;const rows=CT.slice().reverse().slice(0,10).map((c,i,a)=>{const idx=CT.length-1-i;const prev=CT[idx-1];return `<div class="row sp" style="padding:5px 0"><span>${new Date(c.start).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',second:'2-digit'})}</span><span>${c.end?Math.round((c.end-c.start)/1000)+'s':'…'}</span><span class="mut">${prev?'every '+Math.round((c.start-prev.start)/60000*10)/10+' min':'—'}</span></div>`}).join('');
+    return sheetHead('Contraction timer','page_preg')+`<div class="card" style="text-align:center"><button class="btn block" style="font-size:20px;padding:20px;${run?'background:#e5484d':''}" data-a="ctoggle">${run?'⏹ Stop contraction':'▶ Start contraction'}</button></div><div class="card">${rows||'<div class="mut">No contractions timed yet.</div>'}</div><div class="info">Follow your midwife's advice on when to call. Many units advise calling when contractions come regularly about every 5 minutes, last a minute or more, for an hour. Call at any time if you are worried.</div><button class="btn line sm" data-a="cclear">Clear</button>`}
+  if(v==='priv')return sheetHead('Privacy & lock')+`<div class="card"><div class="row sp"><span>Discreet mode<div class="mut">Hides the app name and uses neutral colours</div></span><span class="chip ${L.discreet?'on':''}" data-a="discreet">${L.discreet?'On':'Off'}</span></div></div><div class="info"><b>How your data is protected</b><br>• Profile PINs stop other people opening a profile on this device.<br>• With cloud sync, your data is encrypted on your phone before it leaves it. The server only stores scrambled data and cannot read it.<br>• Keep your family secret safe. If it is lost, the cloud copy cannot be recovered.<br>• Data on your device itself is not encrypted at rest. Use your phone's passcode.</div>`;
+  if(v==='sync')return syncSheet();
+  if(v==='backup')return sheetHead('Backup & export')+`<div class="card"><button class="btn block" data-a="exportjson">💾 Download full backup (JSON)</button><button class="btn alt block" style="margin-top:10px" data-a="exportcsv">📄 Export ${esc(p.name)}'s log (CSV)</button><label style="margin-top:14px">Restore from a backup file</label><input type="file" accept=".json,application/json" data-c="import"></div><div class="info">Restoring merges the backup with what is on this device. Newer entries win.</div>`;
+  if(v==='look')return sheetHead('Appearance')+`<div class="card"><label>Theme</label>${chipsHtml([['auto','Automatic'],['light','Light'],['dark','Dark']],L.theme,'theme',false).replace(/data-a="one"/g,'data-a="theme"')}</div>`;
+  if(v==='about')return sheetHead('About & updates')+`<div class="card"><h3>ZYBUX Cycle</h3><div>Version <b>${VERSION}</b></div><p class="mut">Period and cycle tracker for families. Predictions, daily logging, insights, pregnancy tools and encrypted family sync.</p><button class="btn block" data-a="update">🔄 Check for update</button></div><div class="info"><b>Important</b><br>ZYBUX Cycle gives general information and estimates. It is not a medical device, and it must not be used as contraception or to diagnose anything. Speak to a doctor about health concerns.</div>`;
+  if(v==='report')return reportHtml(p);
+  return sheetHead('')+'';
+}
+function syncSheet(){
+  const c=L.sync;
+  if(c.id)return sheetHead('Cloud sync')+`<div class="card"><div>✅ Connected</div><div class="mut">${esc(c.msg||'')}</div><label>Family ID (share with family devices)</label><input readonly value="${esc(c.id)}" onclick="this.select()"><label>Server</label><input readonly value="${esc(c.url)}"></div><button class="btn block" data-a="syncnow">🔄 Sync now</button><button class="btn danger block" style="margin-top:10px" data-a="unsync">Disconnect this device</button><div class="info">To add another family phone: open the app there, go to More > Cloud sync > Join, and enter the server, Family ID and your family secret.</div>`;
+  return sheetHead('Cloud sync')+`<div class="info">Sync keeps the same family data on all your phones. Data is encrypted on your device. You need the sync server set up first (see the deploy guide).</div><div class="card"><label>Server address</label><input id="sy_url" placeholder="https://zybux-cycle-sync.yourname.workers.dev" value="${esc(c.url)}"><label>Family secret (choose a long phrase)</label><input id="sy_sec" type="password" placeholder="at least 8 characters"></div><button class="btn block" data-a="syncnew">✨ Create new family cloud</button><div class="card" style="margin-top:14px"><h3>Join an existing family</h3><label>Family ID</label><input id="sy_id" placeholder="paste Family ID"><button class="btn alt block" style="margin-top:10px" data-a="syncjoin">Join family</button></div>`;
+}
+function reportHtml(p){
+  const c=calc(p),es=c.es,cnt={};es.forEach(e=>(e.sym||[]).forEach(k=>cnt[k]=(cnt[k]||0)+1));
+  const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,8).map(([k,v])=>`${(SYM.find(x=>x[0]===k)||[0,k])[1]} (${v})`).join(', ')||'none logged';
+  return sheetHead('Doctor report')+`<div class="card" id="report" style="display:block"><h2 style="margin-top:0">Cycle report: ${esc(p.name)}</h2><div class="mut">Generated ${fmt(dn(todayS()),{day:'numeric',month:'long',year:'numeric'})} · ZYBUX Cycle ${VERSION}</div><p><b>Average cycle:</b> ${c.has?c.avgC+' days':'—'}<br><b>Average period:</b> ${c.has?c.avgP+' days':'—'}<br><b>Cycle variation:</b> ${c.var} days<br><b>Periods logged:</b> ${c.periods.length}<br><b>Last period started:</b> ${c.has?fmt(c.ls,{day:'numeric',month:'long',year:'numeric'}):'—'}</p><h3>Recent cycles</h3>${c.periods.slice(-8).reverse().map((x,i,a)=>`<div>${fmt(x.start,{day:'numeric',month:'short',year:'numeric'})} · bleeding ${x.end-x.start+1} days</div>`).join('')||'—'}<h3 style="margin-top:12px">Cycle lengths</h3><div>${c.lens.slice(-8).join(', ')||'—'} days</div><h3 style="margin-top:12px">Most logged symptoms</h3><div>${top}</div><div class="mut" style="margin-top:12px">Information logged by the user. Not a diagnosis.</div></div><button class="btn block noprint" onclick="window.print()">🖨 Print / Save as PDF</button>`;
+}
+
+/* ---------- actions ---------- */
+function addPeriodRange(pid,s,e,flow){
+  const a=dn(s),b=e?dn(e):a+((S.profiles[pid].periodLen||5)-1)-0;
+  const end=e?dn(e):Math.min(dn(todayS()),b);
+  for(let d=a;d<=Math.max(a,end);d++)setE(pid,sd(d),x=>{if(!x.flow||x.flow<2)x.flow=flow});
+}
+const ACT={
+  tab(v){L.tab=v;saveL();render();scrollTo(0,0)},
+  switch(v){const x=S.profiles[v];L.active=v;saveL();render()},
+  addprof(){SH={t:'prof'};render()},
+  editprof(v){SH={t:'prof',id:v};render()},
+  pickav(v,f,t){document.querySelectorAll('#f_av .chip').forEach(c=>c.classList.remove('on'));t.classList.add('on');SH.av=v},
+  async saveprof(v){
+    const name=$('#f_name').value.trim();if(!name){toast('Please enter a name');return}
+    const by=parseInt($('#f_by').value)||null,mode=$('#f_mode').value;
+    if(by&&new Date().getFullYear()-by<18&&mode==='ttc'){toast('Trying to conceive is for adults only');return}
+    const av=SH.av||(v&&S.profiles[v].avatar)||'👩';
+    const pinv=$('#f_pin').value.trim();
+    const patch={name,avatar:av,birthYear:by,mode,cycleLen:parseInt($('#f_cl').value)||28,periodLen:parseInt($('#f_pl').value)||5,lmp:$('#f_lmp').value||null};
+    if(pinv){if(!/^\d{4}$/.test(pinv)){toast('PIN must be 4 digits');return}patch.pin=await hashPin(v||'new',pinv)}
+    let id=v;
+    if(!id){id=uid();S.profiles[id]={id,created:Date.now()};
+      if(pinv)patch.pin=await hashPin(id,pinv)}
+    setProf(id,patch);
+    if(!v){const lp=$('#f_lp').value;if(lp)addPeriodRange(id,lp,null,3)}
+    if(patch.pin)UNLOCK[id]=true;
+    L.active=id;saveL();SH=null;render();toast('Saved');
+  },
+  delprof(v){if(!confirm('Delete this profile and all its data? This cannot be undone.'))return;setProf(v,{del:true});Object.values(S.entries).filter(e=>e.pid===v).forEach(e=>{S.entries[ek(v,e.date)]={pid:v,date:e.date,del:true,u:Date.now()}});save();L.active=null;SH=null;render()},
+  pinok:async()=>{const p=S.profiles[SH.pid],h=await hashPin(p.id,$('#pinin').value);if(h===p.pin){UNLOCK[p.id]=true;SH=null;render()}else{$('#pinerr').textContent='Wrong PIN';$('#pinin').value=''}},
+  pinother(){const o=profs().find(x=>x.id!==SH.pid);L.active=o.id;saveL();SH=null;render()},
+  log(v){SH={t:'log',d:v};render()},
+  close(){SH=null;render()},
+  day(v){SH.d=sd(dn(SH.d)+parseInt(v));render()},
+  chip(v,f){setE(L.active,SH.d,e=>{const a=(e[f]||[]).slice();const i=a.indexOf(v);i>=0?a.splice(i,1):a.push(v);e[f]=a});render()},
+  one(v,f){setE(L.active,SH.d,e=>{const val=(f==='flow'||f==='pain')?parseInt(v):v;e[f]=e[f]===val?0:val;if(!e[f])delete e[f]});render()},
+  tog(v,f){setE(L.active,SH.d||todayS(),e=>{e[f]=e[f]?0:1;if(!e[f])delete e[f]});render()},
+  inc(v,f){const d=(SH&&SH.t==='log')?SH.d:todayS();setE(L.active,d,e=>{e[f]=Math.max(0,(e[f]||0)+parseInt(v));if(!e[f])delete e[f]});render()},
+  calnav(v){const n=new Date();let m=L.cal||{y:n.getFullYear(),m:n.getMonth()};let mm=m.m+parseInt(v),y=m.y;if(mm<0){mm=11;y--}if(mm>11){mm=0;y++}L.cal={y,m:mm};saveL();render()},
+  addperiod(){SH={t:'period'};render()},
+  saveperiod(){const s=$('#pd_s').value,e=$('#pd_e').value,f=parseInt($('#pd_f').value);if(!s){toast('Pick a start date');return}if(e&&e<s){toast('End date is before start');return}
+    const a=dn(s),b=e?dn(e):dn(todayS());for(let d=a;d<=b;d++)setE(L.active,sd(d),x=>{x.flow=f});SH=null;render();toast('Period saved')},
+  startnow(){setE(L.active,todayS(),e=>{if(!e.flow||e.flow<2)e.flow=3});render();toast('Period started. Take care 🩸')},
+  page(v){if(v==='page_learn')v='learn';if(v==='page_preg')v='preg';SH={t:'page',v};render()},
+  page_learn(){SH={t:'page',v:'learn'};render()},page_preg(){SH={t:'page',v:'preg'};render()},
+  remtog(v){const p=P(),r=Object.assign({},p.rem||{});const def=['period','fertile','log'].includes(v);const cur=r[v]===undefined?def:!!r[v];r[v]=cur?0:1;setProf(p.id,{rem:r});render()},
+  async notifperm(){if(!('Notification' in window)){toast('Not supported on this browser');return}const r=await Notification.requestPermission();toast(r==='granted'?'Notifications allowed':'Notifications blocked')},
+  discreet(){L.discreet=!L.discreet;saveL();render()},
+  theme(v){L.theme=v;saveL();render()},
+  calcdue(){const l=$('#due_l').value;if(!l)return;const c=parseInt($('#due_c').value)||28;const due=dn(l)+280+(c-28);const w=Math.floor((dn(todayS())-dn(l))/7);$('#due_r').innerHTML=`<div class="info" style="margin-top:12px">Estimated due date: <b>${fmtL(due)}</b>${w>=0&&w<=42?`<br>You are about <b>${w} weeks</b> pregnant.`:''}</div>`},
+  ctoggle(){const l=CT[CT.length-1];if(l&&!l.end)l.end=Date.now();else CT.push({start:Date.now()});render()},
+  cclear(){CT=[];render()},
+  async syncnew(){const u=$('#sy_url').value.trim(),s=$('#sy_sec').value;if(!/^https:\/\//.test(u)){toast('Server must start with https://');return}if(s.length<8){toast('Secret must be 8+ characters');return}toast('Creating…');try{await createFamily(u,s);toast('Connected')}catch(e){toast(e.message)}render()},
+  async syncjoin(){const u=$('#sy_url').value.trim(),s=$('#sy_sec').value,id=$('#sy_id').value.trim();if(!u||!s||!id){toast('Fill server, secret and Family ID');return}L.sync={url:u,id,secret:s,last:0,msg:'Joining…'};saveL();await syncNow();render()},
+  async syncnow(){await syncNow();toast(L.sync.msg)},
+  unsync(){if(!confirm('Disconnect this device from cloud sync? Data stays on this phone.'))return;L.sync={url:'',id:'',secret:'',last:0,msg:''};saveL();render()},
+  exportjson(){dl('zybux-cycle-backup-'+todayS()+'.json',JSON.stringify(S),'application/json')},
+  exportcsv(){const p=P(),rows=[['date','flow','pain','symptoms','mood','discharge','sex','pill','ovulation_test','pregnancy_test','temp_c','weight_kg','water','sleep_h','exercise','meds','note']];entriesOf(p.id).forEach(e=>rows.push([e.date,e.flow||'',e.pain||'',(e.sym||[]).join('|'),(e.mood||[]).join('|'),e.dis||'',(e.sex||[]).join('|'),e.pill||'',e.ov||'',e.preg||'',e.bbt||'',e.wt||'',e.water||'',e.sleep||'',e.ex||'',e.meds||'',e.note||'']));dl(p.name+'-cycle-log.csv',rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(',')).join('\n'),'text/csv')},
+  async update(){try{const rs=await navigator.serviceWorker.getRegistrations();for(const r of rs)await r.unregister();const ks=await caches.keys();for(const k of ks)await caches.delete(k)}catch(e){}toast('Updating…');setTimeout(()=>location.reload(),600)}
+};
+const CHG={
+  num(v,f){setE(L.active,SH.d,e=>{if(v===''||isNaN(parseFloat(v)))delete e[f];else e[f]=parseFloat(v)});render()},
+  txt(v,f){setE(L.active,SH.d,e=>{if(v.trim())e[f]=v.trim();else delete e[f]});render()},
+  pilltime(v){const p=P(),r=Object.assign({},p.rem||{});r.pillTime=v;setProf(p.id,{rem:r})},
+  import(v,f,t){const file=t.files[0];if(!file)return;const rd=new FileReader();rd.onload=()=>{try{const o=JSON.parse(rd.result);if(!o.profiles||!o.entries)throw 0;mergeState(o);save();toast('Backup restored');render()}catch(e){toast('That file is not a valid backup')}};rd.readAsText(file)}
+};
+function dl(name,txt,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+document.addEventListener('click',async ev=>{const t=ev.target.closest('[data-a]');if(!t)return;const a=t.dataset.a;if(ACT[a]){try{await ACT[a](t.dataset.v,t.dataset.f,t,ev)}catch(e){console.error(e);toast('Something went wrong: '+e.message)}}});
+document.addEventListener('change',ev=>{const t=ev.target.closest('[data-c]');if(!t)return;const f=CHG[t.dataset.c];if(f)f(t.value,t.dataset.f,t,ev)});
+window.addEventListener('online',()=>syncNow(true));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(L.sync.id)syncNow(true);else render()}});
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+render();
+if(L.sync.id)syncNow(true);
+window.__zc={calc,S:()=>S,setE,setProf,ACT,render,P,uid,dn,sd,todayS,L:()=>L,hashPin};
+</script>
+</body>
+</html>
