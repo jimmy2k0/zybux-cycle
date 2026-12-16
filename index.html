@@ -21,6 +21,7 @@ body.discreet{--acc:#5b6b8c;--acc2:#e6eaf3;--per:#5b6b8c}
 .sh{position:sticky;top:0;z-index:7;background:var(--bg);display:flex;justify-content:space-between;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top) + 10px) 0 10px;border-bottom:1px solid var(--line);margin-bottom:12px}
 .stickb{position:sticky;bottom:0;z-index:7;background:var(--bg);padding:10px 0;margin-top:14px;border-top:1px solid var(--line);display:flex;gap:10px}
 .ver{font-size:11px;font-weight:600;color:var(--mut);background:var(--acc2);padding:2px 7px;border-radius:99px;vertical-align:middle;margin-left:4px}
+.cell .ap{position:absolute;top:1px;right:3px;font-size:9px}
 .rec .why{font-size:12px;color:var(--mut);margin-top:8px}.heart{font-size:22px;cursor:pointer;color:var(--acc)}
 h1{font-size:20px;margin:0}h2{font-size:17px;margin:18px 0 8px}h3{font-size:15px;margin:0 0 6px}
 .top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
@@ -77,7 +78,7 @@ label{font-size:13px;color:var(--mut);display:block;margin:10px 0 4px}
 <script>
 'use strict';
 /* ZYBUX Cycle — period & cycle health tracker. Version below shown in More > About. */
-const VERSION='1.1.2';
+const VERSION='1.2.0';
 const LS='zc_state_v1',LL='zc_local_v1';
 const jl=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 let S=jl(LS)||{profiles:{},entries:{}};
@@ -112,7 +113,7 @@ const minor=p=>age(p)<16;
 function setProf(id,patch){S.profiles[id]=Object.assign({},S.profiles[id],patch,{u:Date.now()});save()}
 const ek=(pid,d)=>pid+'|'+d;
 const getE=(pid,d)=>{const e=S.entries[ek(pid,d)];return e&&!e.del?e:null};
-const isEmpty=e=>!(e.flow||e.pain||(e.sym&&e.sym.length)||(e.mood&&e.mood.length)||e.dis||(e.sex&&e.sex.length)||e.pill||e.ov||e.preg||e.bbt||e.wt||e.water||e.sleep||e.sleepq||e.ex||e.meds||e.note||e.kicks);
+const isEmpty=e=>!(e.flow||e.pain||(e.sym&&e.sym.length)||(e.mood&&e.mood.length)||e.dis||(e.sex&&e.sex.length)||e.pill||e.ov||e.preg||e.bbt||e.wt||e.water||e.sleep||e.sleepq||(e.taken&&e.taken.length)||e.ex||e.meds||e.note||e.kicks);
 function setE(pid,d,fn){const k=ek(pid,d);const e=S.entries[k]&&!S.entries[k].del?Object.assign({},S.entries[k]):{pid,date:d};fn(e);e.u=Date.now();S.entries[k]=isEmpty(e)?{pid,date:d,del:true,u:e.u}:e;save()}
 const entriesOf=pid=>Object.values(S.entries).filter(e=>e.pid===pid&&!e.del).sort((a,b)=>a.date<b.date?-1:1);
 
@@ -171,7 +172,8 @@ function calc(p){
   // phase today
   const inP=map[today]==='p'||(out.cycleDay>=1&&out.cycleDay<=out.avgP&&today<base&&getE(p.id,sd(ls))&&true);
   const ov=out.ov;
-  if(inP&&out.cycleDay<=Math.max(out.avgP,periods[lsI].end-ls+1))out.phase='menstrual';
+  const pe=p.pend?dn(p.pend):null,ended=pe!=null&&pe>=ls&&pe<today&&!es.some(e=>e.flow>=2&&dn(e.date)>pe);
+  if(inP&&!ended&&out.cycleDay<=Math.max(out.avgP,periods[lsI].end-ls+1))out.phase='menstrual';
   else if(today===ov)out.phase='ovulation';
   else if(today>=ov-5&&today<=ov+1)out.phase='fertile';
   else if(today<ov-5)out.phase='follicular';
@@ -441,6 +443,219 @@ function extraPage(v,p){
   return null;
 }
 
+/* ================= v1.2.0: period editing, meds, appointments, monthly summary, custom options, timeline, import ================= */
+const BASE_SYM=SYM.slice(),BASE_MOOD=MOOD.slice();
+function syncLists(p){
+  SYM.length=0;BASE_SYM.forEach(x=>SYM.push(x));MOOD.length=0;BASE_MOOD.forEach(x=>MOOD.push(x));
+  const c=(p&&p.custom)||{};(c.sym||[]).forEach(x=>SYM.push([x.k,x.l,x.ic||'🔹']));(c.mood||[]).forEach(x=>MOOD.push([x.k,x.l,x.ic||'🔹']));
+}
+let UNDO=null;
+function toastUndo(msg,fn){const t=$('#toast');t.innerHTML=esc(msg)+' <u data-a="undo" style="margin-left:10px;font-weight:700;cursor:pointer">Undo</u>';t.style.display='block';UNDO=fn;clearTimeout(toast.h);toast.h=setTimeout(()=>{t.style.display='none';UNDO=null},8000)}
+function snapshot(pid,a,b){const sn=[];for(let d=a;d<=b;d++){const k=ek(pid,sd(d));sn.push([k,S.entries[k]?JSON.parse(JSON.stringify(S.entries[k])):null])}return sn}
+function restoreSnap(sn){sn.forEach(([k,v])=>{if(v){v.u=Date.now();S.entries[k]=v}else if(S.entries[k]){const q=k.split('|');S.entries[k]={pid:q[0],date:q[1],del:true,u:Date.now()}}});save();render()}
+function clearFlow(pid,a,b){for(let d=a;d<=b;d++){const e=getE(pid,sd(d));if(e&&e.flow)setE(pid,sd(d),x=>{delete x.flow})}}
+const fmtY=n=>fmt(n,{day:'numeric',month:'short',year:'numeric'});
+
+/* ----- medication / supplements ----- */
+const MEDPRE=['Folic acid','Vitamin D','Iron','Magnesium','Multivitamin','Omega-3','Birth control pill'];
+const medsOf=p=>(p.meds||[]).filter(m=>!m.del);
+function medsCard(p,e){
+  const ms=medsOf(p);if(!ms.length)return '';const tk=e.taken||[];
+  return `<div class="card"><div class="row sp"><h3>💊 Today's medication</h3><span class="mut" data-a="page" data-v="meds" style="cursor:pointer">Manage ›</span></div><div class="chips">${ms.map(m=>`<span class="chip ${tk.includes(m.id)?'on':''}" data-a="qchip" data-f="taken" data-v="${m.id}">${tk.includes(m.id)?'✔':'○'} ${esc(m.name)}${m.time?' · '+esc(m.time):''}</span>`).join('')}</div></div>`;
+}
+function medLogCard(p,e){
+  const ms=medsOf(p);if(!ms.length)return '';const tk=e.taken||[];
+  return `<div class="card"><h3>💊 Medication taken</h3><div class="chips">${ms.map(m=>`<span class="chip ${tk.includes(m.id)?'on':''}" data-a="chip" data-f="taken" data-v="${m.id}">${esc(m.name)}</span>`).join('')}</div></div>`;
+}
+function adherence(p,days){
+  const ms=medsOf(p),t=dn(todayS()),out=[];
+  ms.forEach(m=>{let n=0;for(let d=t-days+1;d<=t;d++){const e=getE(p.id,sd(d));if(e&&(e.taken||[]).includes(m.id))n++}out.push([m.name,n,days])});
+  return out;
+}
+
+/* ----- appointments ----- */
+const apptsOf=p=>(p.appts||[]).filter(a=>!a.del);
+function apptPresets(p){
+  const a=['GP check-up','Dental check-up','Eye test','Blood test'],ag=age(p);
+  if(!minor(p)){a.unshift('Contraception review');if(ag>=24&&ag<=64)a.unshift('Cervical screening');if(ag>=50&&ag<=71)a.unshift('Breast screening')}
+  if(p.mode==='pregnant')a.unshift('Midwife appointment','Pregnancy scan');
+  return a;
+}
+function apptCard(p){
+  const t=dn(todayS()),l=apptsOf(p).filter(a=>!a.done&&dn(a.date)-t<=14&&dn(a.date)-t>=-30).sort((x,y)=>x.date<y.date?-1:1).slice(0,3);
+  if(!l.length)return '';
+  return `<div class="card"><div class="row sp"><h3>📌 Appointments</h3><span class="mut" data-a="page" data-v="appts" style="cursor:pointer">All ›</span></div>${l.map(a=>{const d=dn(a.date)-t;return `<div class="row sp" style="padding:5px 0"><span>${esc(a.title)}</span><span class="${d<0?'':'mut'}" style="${d<0?'color:var(--per);font-weight:700':''}">${d<0?'Overdue':d===0?'Today':d===1?'Tomorrow':fmt(dn(a.date))}</span></div>`}).join('')}</div>`;
+}
+function extraAlerts(p){
+  const a=[],now=new Date(),hm=pad(now.getHours())+':'+pad(now.getMinutes()),e=getE(p.id,todayS())||{},tk=e.taken||[],t0=dn(todayS());
+  medsOf(p).forEach(m=>{if(tk.includes(m.id))return;const due=m.time||'20:00';if(hm>=due)a.push(['💊','Time for '+m.name+(m.time?' ('+m.time+')':''),'i'])});
+  apptsOf(p).forEach(x=>{if(x.done)return;const d=dn(x.date)-t0;if(d<0&&d>=-30)a.push(['📌','Overdue: '+x.title,'w']);else if(d===0)a.push(['📌','Today: '+x.title,'i']);else if(d>0&&d<=3)a.push(['📌',x.title+' in '+d+' day'+(d>1?'s':''),'i'])});
+  return a;
+}
+
+/* ----- monthly summary ----- */
+function monthData(p,y,m){
+  const a=dn(y+'-'+pad(m+1)+'-01'),b=dn(new Date(Date.UTC(y,m+1,0)).toISOString().slice(0,10)),days=b-a+1,t=dn(todayS());
+  const es=entriesOf(p.id).filter(e=>{const n=dn(e.date);return n>=a&&n<=b}),c=calc(p);
+  const cnt=f=>{const o={};es.forEach(e=>(e[f]||[]).forEach(k=>o[k]=(o[k]||0)+1));return Object.entries(o).sort((x,z)=>z[1]-x[1])};
+  const av=f=>{const v=es.filter(e=>e[f]).map(e=>parseFloat(e[f]));return v.length?avg(v):null};
+  const elapsed=Math.max(1,Math.min(days,t-a+1)),meds=[];
+  medsOf(p).forEach(md=>{let n=0;es.forEach(e=>{if((e.taken||[]).includes(md.id))n++});meds.push([md.name,n,elapsed])});
+  return {a,b,days,es,starts:c.periods.filter(x=>x.start>=a&&x.start<=b),flowDays:es.filter(e=>e.flow>=2).length,pain:av('pain'),maxPain:es.reduce((z,e)=>Math.max(z,e.pain||0),0),sleep:av('sleep'),water:av('water'),ex:es.filter(e=>e.ex&&e.ex!=='none').length,sym:cnt('sym'),mood:cnt('mood'),notes:es.filter(e=>e.note).length,meds,elapsed};
+}
+const lbl=(list,k)=>{const f=list.find(x=>x[0]===k);return f?f[2]+' '+f[1]:k};
+function summaryText(p,d,title){
+  let t=title+' - '+p.name+'\n';
+  t+='Days logged: '+d.es.length+' of '+d.elapsed+'\n';
+  t+='Periods started: '+(d.starts.length?d.starts.map(x=>fmt(x.start)).join(', '):'none')+' ('+d.flowDays+' bleeding days)\n';
+  if(d.pain!=null)t+='Average pain: '+d.pain.toFixed(1)+'/10 (worst '+d.maxPain+')\n';
+  if(d.sym.length)t+='Top symptoms: '+d.sym.slice(0,5).map(x=>lbl(SYM,x[0]).replace(/^\S+\s/,'')+' ('+x[1]+')').join(', ')+'\n';
+  if(d.mood.length)t+='Moods: '+d.mood.slice(0,4).map(x=>lbl(MOOD,x[0]).replace(/^\S+\s/,'')+' ('+x[1]+')').join(', ')+'\n';
+  if(d.sleep!=null)t+='Average sleep: '+d.sleep.toFixed(1)+' h\n';
+  if(d.water!=null)t+='Average water: '+d.water.toFixed(1)+' glasses\n';
+  t+='Exercise days: '+d.ex+'\n';
+  d.meds.forEach(m=>{t+=m[0]+': taken '+m[1]+' of '+m[2]+' days\n'});
+  return t+'\nCreated with ZYBUX Cycle '+VERSION;
+}
+function monthPage(p){
+  const n=new Date(),y=SH.my!=null?SH.my:n.getFullYear(),m=SH.mm!=null?SH.mm:n.getMonth();
+  const title=new Date(Date.UTC(y,m,1)).toLocaleDateString('en-GB',{month:'long',year:'numeric',timeZone:'UTC'}),d=monthData(p,y,m);
+  let h=sheetHead('Monthly summary')+`<div class="row sp noprint" style="margin-bottom:10px"><button class="btn sm alt" data-a="monthnav" data-v="-1">‹</button><b>${title}</b><button class="btn sm alt" data-a="monthnav" data-v="1">›</button></div>`;
+  h+=`<div class="card" id="report"><h2 style="margin-top:0">${esc(p.name)}: ${title}</h2><div class="g"><div><div class="mut">Days logged</div><div class="big">${d.es.length}<span class="mut" style="font-size:14px"> / ${d.elapsed}</span></div></div><div><div class="mut">Bleeding days</div><div class="big">${d.flowDays}</div></div></div>`;
+  h+=`<p><b>Periods started:</b> ${d.starts.length?d.starts.map(x=>fmt(x.start)).join(', '):'none'}</p>`;
+  if(d.pain!=null)h+=`<p><b>Pain:</b> average ${d.pain.toFixed(1)}/10, worst ${d.maxPain}/10</p>`;
+  if(d.sym.length)h+=`<h3>Top symptoms</h3><div class="chips">${d.sym.slice(0,6).map(x=>`<span class="chip">${esc(lbl(SYM,x[0]))} · ${x[1]}</span>`).join('')}</div>`;
+  if(d.mood.length)h+=`<h3 style="margin-top:12px">Moods</h3><div class="chips">${d.mood.slice(0,5).map(x=>`<span class="chip">${esc(lbl(MOOD,x[0]))} · ${x[1]}</span>`).join('')}</div>`;
+  h+=`<p style="margin-top:12px">${d.sleep!=null?`😴 Sleep ${d.sleep.toFixed(1)} h/night<br>`:''}${d.water!=null?`💧 Water ${d.water.toFixed(1)} glasses/day<br>`:''}🏃 Exercise on ${d.ex} day${d.ex===1?'':'s'}</p>`;
+  if(d.meds.length)h+=`<h3>Medication</h3>${d.meds.map(x=>`<div class="row sp" style="padding:4px 0"><span>${esc(x[0])}</span><span class="mut">${x[1]} of ${x[2]} days</span></div>`).join('')}`;
+  if(!d.es.length)h+='<div class="mut">Nothing logged this month.</div>';
+  h+=`</div><div class="g noprint"><button class="btn" data-a="copysum">📋 Copy summary</button><button class="btn alt" onclick="window.print()">🖨 Print / PDF</button></div>`;
+  return h;
+}
+
+/* ----- timeline ----- */
+function tlHtml(p,q,limit){
+  const ql=(q||'').trim().toLowerCase();let es=entriesOf(p.id).slice().reverse();
+  const meds=Object.fromEntries((p.meds||[]).map(m=>[m.id,m.name]));
+  if(ql)es=es.filter(e=>{const hay=[fmtL(dn(e.date)),e.note||'',e.meds||'',e.dis||'',e.ex||'',...(e.sym||[]).map(k=>lbl(SYM,k)),...(e.mood||[]).map(k=>lbl(MOOD,k)),...(e.taken||[]).map(k=>meds[k]||''),e.flow?'period flow bleeding':''].join(' ').toLowerCase();return hay.includes(ql)});
+  if(!es.length)return '<div class="card mut">Nothing found.</div>';
+  const shown=es.slice(0,limit);
+  return shown.map(e=>{
+    const bits=[];if(e.flow)bits.push(['🩸 '+FLOW.find(f=>f[0]===e.flow)[1]]);if(e.pain)bits.push(['Pain '+e.pain]);(e.sym||[]).forEach(k=>bits.push([lbl(SYM,k)]));(e.mood||[]).forEach(k=>bits.push([lbl(MOOD,k)]));(e.taken||[]).forEach(k=>meds[k]&&bits.push(['💊 '+meds[k]]));
+    return `<div class="card" data-a="log" data-v="${e.date}" style="cursor:pointer"><div class="row sp"><b>${fmtL(dn(e.date))}</b><span class="mut">Edit ›</span></div>${bits.length?`<div class="chips" style="margin-top:6px">${bits.slice(0,10).map(b=>`<span class="chip" style="padding:3px 9px;font-size:12px">${esc(b[0])}</span>`).join('')}</div>`:''}${e.note?`<div class="mut" style="margin-top:6px">📝 ${esc(e.note.length>140?e.note.slice(0,140)+'…':e.note)}</div>`:''}</div>`}).join('')+(es.length>limit?`<button class="btn alt block" data-a="tlmore">Show more (${es.length-limit} left)</button>`:`<div class="mut" style="text-align:center">${es.length} day${es.length===1?'':'s'}</div>`);
+}
+
+/* ----- import ----- */
+function toISO(s){
+  s=String(s||'').trim();let m=s.match(/(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})/);
+  if(m)return chk(+m[1],+m[2],+m[3]);
+  m=s.match(/(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4})/);if(m)return chk(+m[3],+m[2],+m[1]);
+  if(/[a-zA-Z]{3}/.test(s)){const t=Date.parse(s+' 12:00 UTC');if(!isNaN(t)){const d=new Date(t);return chk(d.getUTCFullYear(),d.getUTCMonth()+1,d.getUTCDate())}}
+  return null;
+}
+function chk(y,m,d){if(y<1990||m<1||m>12||d<1||d>31)return null;const s=y+'-'+pad(m)+'-'+pad(d);if(dn(s)>dn(todayS())+1)return null;return s}
+function groupDays(days){
+  const u=[...new Set(days.map(x=>x.n))].sort((a,b)=>a-b),fl={};days.forEach(x=>fl[x.n]=x.f);const out=[];
+  u.forEach(n=>{const l=out[out.length-1];if(l&&n-l.e<=2)l.e=n;else out.push({s:n,e:n,f:fl[n]||3})});return out;
+}
+const flowFrom=v=>{v=String(v==null?'':v).toLowerCase();return /spot/.test(v)?1:/light/.test(v)?2:/heavy/.test(v)?4:3};
+function parseImport(text,name,defLen){
+  const days=[],ranges=[];text=String(text||'');
+  const trimmed=text.trim();
+  if(/^[\[{]/.test(trimmed)){
+    let j;try{j=JSON.parse(trimmed)}catch(e){j=null}
+    if(j){const walk=o=>{if(Array.isArray(o)){o.forEach(walk);return}if(o&&typeof o==='object'){
+      const get=(...ks)=>{for(const k of ks)if(o[k]!=null)return o[k];return null};
+      const st=toISO(get('start','startDate','start_date','periodStart','period_start')),en=toISO(get('end','endDate','end_date','periodEnd','period_end'));
+      const type=String(get('type','name','event','category','kind')||'').toLowerCase(),dt=toISO(get('date','day','timestamp','dateTime'));
+      if(st&&en&&en>=st)ranges.push({s:dn(st),e:dn(en),f:3});
+      else if(dt&&/period|bleed|menstru|flow/.test(type)){const v=o.value&&typeof o.value==='object'?(o.value.option||o.value.type||''):(o.value||o.flow||'');if(!/none|no|false|0/.test(String(v).toLowerCase())||v==='')days.push({n:dn(dt),f:flowFrom(v)})}
+      Object.values(o).forEach(walk)}};walk(j)}
+  }else if(/,|;|\t/.test(trimmed.split('\n')[0]||'')&&trimmed.split('\n').length>1&&/[a-zA-Z]/.test(trimmed.split('\n')[0])){
+    const sep=trimmed.split('\n')[0].includes('\t')?'\t':trimmed.split('\n')[0].includes(';')?';':',';
+    const rows=trimmed.split(/\r?\n/).map(r=>r.split(sep).map(x=>x.replace(/^"|"$/g,'').trim())),hd=rows[0].map(x=>x.toLowerCase());
+    const si=hd.findIndex(x=>/start/.test(x)),ei=hd.findIndex(x=>/end/.test(x)),di=hd.findIndex(x=>/date|day/.test(x)),fi=hd.findIndex(x=>/flow|period|bleed|menstru/.test(x));
+    rows.slice(1).forEach(r=>{
+      if(si>=0&&ei>=0){const a=toISO(r[si]),b=toISO(r[ei]);if(a){ranges.push({s:dn(a),e:b&&b>=a?dn(b):dn(a)+defLen-1,f:3})}}
+      else if(di>=0&&fi>=0){const d=toISO(r[di]),v=r[fi];if(d&&v&&!/^(0|no|false|none|n)$/i.test(v))days.push({n:dn(d),f:flowFrom(v)})}
+    });
+  }else{
+    trimmed.split(/\r?\n/).forEach(line=>{
+      const found=[];const re=/(\d{4}[-\/.]\d{1,2}[-\/.]\d{1,2})|(\d{1,2}[\/.\-]\d{1,2}[\/.\-]\d{4})|(\d{1,2}\s+[A-Za-z]{3,9}\.?,?\s+\d{4})|([A-Za-z]{3,9}\.?\s+\d{1,2},?\s+\d{4})/g;let m;
+      while((m=re.exec(line))){const d=toISO(m[0]);if(d)found.push(d)}
+      if(found.length>=2&&found[1]>=found[0])ranges.push({s:dn(found[0]),e:dn(found[1]),f:3});else if(found.length>=1)ranges.push({s:dn(found[0]),e:dn(found[0])+defLen-1,f:3});
+    });
+  }
+  groupDays(days).forEach(r=>ranges.push(r));
+  const out=ranges.filter(r=>r.e-r.s<=14).sort((a,b)=>a.s-b.s);
+  const merged=[];out.forEach(r=>{const l=merged[merged.length-1];if(l&&r.s<=l.e+2)l.e=Math.max(l.e,r.e);else merged.push(Object.assign({},r))});
+  return merged;
+}
+
+/* ----- pages ----- */
+function periodsPage(p){
+  const c=calc(p),ps=c.periods.slice();
+  let h=sheetHead('Periods')+`<div class="g"><button class="btn" data-a="addperiod">＋ Add period</button><button class="btn alt" data-a="pend">✔ Period ended</button></div>`;
+  if(!ps.length)return h+'<div class="card mut" style="margin-top:10px">No periods logged yet.</div>';
+  h+=`<div class="mut" style="margin:10px 2px">Edit the dates if you made a mistake, or delete a period. You can undo straight after.</div>`;
+  h+=ps.map((x,i)=>({x,i})).reverse().map(({x,i})=>{const cl=i>0?x.start-ps[i-1].start:null;return `<div class="card"><div class="row sp"><div><b>${fmtY(x.start)} – ${fmt(x.end)}</b><div class="mut">${x.end-x.start+1} day${x.end>x.start?'s':''}${cl?' · cycle '+cl+' days':''}</div></div><div style="white-space:nowrap"><button class="btn sm alt" data-a="pedit" data-v="${x.start}|${x.end}">Edit</button> <button class="btn sm line" data-a="pdel" data-v="${x.start}|${x.end}">Delete</button></div></div></div>`}).join('');
+  return h;
+}
+function peditPage(){
+  return sheetHead('Edit period')+`<div class="card"><label>First day of bleeding</label><input id="pe_s" type="date" max="${todayS()}" value="${SH.s}"><label>Last day of bleeding</label><input id="pe_e" type="date" max="${todayS()}" value="${SH.e}"></div><button class="btn block" data-a="pesave">Save changes</button><button class="btn line block" style="margin-top:10px" data-a="pdel" data-v="${SH.os}|${SH.oe}">Delete this period</button>`;
+}
+function pendPage(p){
+  const c=calc(p),lp=c.periods[c.periods.length-1];
+  return sheetHead('Period ended')+`<div class="card"><div class="mut">Your current period started ${lp?fmtY(lp.start):'—'}.</div><label>Last day of bleeding</label><input id="pn_d" type="date" max="${todayS()}" value="${SH.d||todayS()}"><div class="chips" style="margin-top:12px"><label style="display:flex;gap:8px;align-items:center;margin:0;font-size:14px"><input id="pn_fill" type="checkbox" checked style="width:20px"> Fill in days I did not log (as light flow)</label></div></div><button class="btn block" data-a="pendsave">Save</button>`;
+}
+function medsPage(p){
+  const ms=medsOf(p),ad=adherence(p,30);
+  let h=sheetHead('Medication')+`<button class="btn block" data-a="medform">＋ Add medication or supplement</button>`;
+  h+=`<div class="card"><div class="mut" style="margin-bottom:6px">Quick add</div><div class="chips">${MEDPRE.map(n=>`<span class="chip" data-a="medpre" data-v="${esc(n)}">${esc(n)}</span>`).join('')}</div></div>`;
+  h+=ms.length?`<div class="card list">${ms.map(m=>{const a=ad.find(x=>x[0]===m.name);return `<div data-a="mededit" data-v="${m.id}"><span>💊 ${esc(m.name)}<div class="mut">${m.time?'Reminder '+esc(m.time)+' · ':''}last 30 days: ${a?a[1]:0} of 30</div></span><span class="mut">Edit ›</span></div>`}).join('')}</div>`:'<div class="card mut">Nothing added yet. Add what you take each day and tick it off on the Today screen.</div>';
+  return h+'<div class="mut">Reminders show on the Today screen (and as a notification when the app is open) once the time passes and it is not ticked.</div>';
+}
+function medformPage(){
+  return sheetHead(SH.id?'Edit medication':'Add medication')+`<div class="card"><label>Name</label><input id="md_n" maxlength="40" value="${esc(SH.name||'')}" placeholder="e.g. Folic acid"><label>Reminder time (optional)</label><input id="md_t" type="time" value="${esc(SH.time||'')}"></div><button class="btn block" data-a="medsave">Save</button>${SH.id?`<button class="btn line block" style="margin-top:10px" data-a="meddel" data-v="${SH.id}">Delete</button>`:''}`;
+}
+function apptsPage(p){
+  const t=dn(todayS()),all=apptsOf(p),up=all.filter(a=>!a.done).sort((x,y)=>x.date<y.date?-1:1),dn2=all.filter(a=>a.done).sort((x,y)=>x.date<y.date?1:-1).slice(0,8);
+  let h=sheetHead('Appointments')+`<button class="btn block" data-a="apptform">＋ Add appointment</button>`;
+  h+=up.length?`<div class="card list">${up.map(a=>{const d=dn(a.date)-t;return `<div><span data-a="apptedit" data-v="${a.id}" style="flex:1">📌 ${esc(a.title)}<div class="mut">${fmtL(dn(a.date))}${a.notes?' · '+esc(a.notes):''}</div></span><span><b style="${d<0?'color:var(--per)':''}" class="mut">${d<0?'Overdue':d===0?'Today':d+'d'}</b> <span class="chip" data-a="apptdone" data-v="${a.id}">Done</span></span></div>`}).join('')}</div>`:'<div class="card mut">No upcoming appointments.</div>';
+  if(dn2.length)h+=`<h2>Done</h2><div class="card list">${dn2.map(a=>`<div><span class="mut">✔ ${esc(a.title)} · ${fmt(dn(a.date))}</span><span class="chip" data-a="apptdone" data-v="${a.id}">Undo</span></div>`).join('')}</div>`;
+  return h;
+}
+function apptformPage(p){
+  return sheetHead(SH.id?'Edit appointment':'Add appointment')+`<div class="card"><div class="mut" style="margin-bottom:6px">Quick pick</div><div class="chips">${apptPresets(p).map(n=>`<span class="chip" data-a="apptpre" data-v="${esc(n)}">${esc(n)}</span>`).join('')}</div><label>Title</label><input id="ap_t" maxlength="60" value="${esc(SH.title||'')}" placeholder="e.g. Cervical screening"><label>Date</label><input id="ap_d" type="date" value="${esc(SH.date||'')}"><label>Notes (optional)</label><input id="ap_n" maxlength="100" value="${esc(SH.notes||'')}"></div><button class="btn block" data-a="apptsave">Save</button>${SH.id?`<button class="btn line block" style="margin-top:10px" data-a="apptdel" data-v="${SH.id}">Delete</button>`:''}`;
+}
+function customPage(p){
+  const c=p.custom||{},row=(t,l)=>(c[t]||[]).length?`<div class="card list">${c[t].map(x=>`<div><span>${esc(x.ic||'🔹')} ${esc(x.l)}</span><span class="chip" data-a="delcustom" data-v="${t}|${x.k}">Remove</span></div>`).join('')}</div>`:`<div class="mut" style="margin:6px 2px">None yet.</div>`;
+  return sheetHead('My symptoms & moods')+`<div class="card"><h3>Add your own</h3><label>Type</label><select id="cu_t"><option value="sym">Symptom</option><option value="mood">Mood</option></select><div class="g"><div><label>Emoji (optional)</label><input id="cu_ic" maxlength="4" placeholder="🔹"></div><div><label>Name</label><input id="cu_n" maxlength="24" placeholder="e.g. Migraine"></div></div><button class="btn block" style="margin-top:12px" data-a="addcustom">Add</button></div><h2>My symptoms</h2>${row('sym')}<h2>My moods</h2>${row('mood')}<div class="mut" style="margin-top:8px">Your options appear in the daily log, insights and the timeline. Removing one hides it but keeps old entries.</div>`;
+}
+function importPage(p){
+  const imp=SH.imp;
+  let h=sheetHead('Import periods')+`<div class="info">Bring your period dates from another app. Open the other app, export your data, then choose the file here, or paste dates below. Export files differ between apps and versions, so always check the preview before importing. Only period dates are imported.</div>`;
+  h+=`<div class="card"><label>Choose a file (.csv, .json or .txt)</label><input type="file" accept=".csv,.json,.txt,text/csv,application/json,text/plain" data-c="impfile"><label style="margin-top:14px">…or paste dates, one period per line</label><textarea id="imp_t" rows="5" placeholder="2026-10-05 to 2026-10-10&#10;3 Nov 2026 - 8 Nov 2026&#10;02/12/2026"></textarea><button class="btn alt block" style="margin-top:10px" data-a="impread">Read pasted dates</button></div>`;
+  if(imp){h+=imp.length?`<div class="card"><h3>Found ${imp.length} period${imp.length>1?'s':''}</h3>${imp.slice(-12).reverse().map(r=>`<div class="row sp" style="padding:4px 0"><span>${fmtY(r.s)} – ${fmt(r.e)}</span><span class="mut">${r.e-r.s+1} days</span></div>`).join('')}${imp.length>12?`<div class="mut">…and ${imp.length-12} older</div>`:''}</div><button class="btn block" data-a="impgo">Import ${imp.length} period${imp.length>1?'s':''} into ${esc(p.name)}</button>`:'<div class="warn">No period dates found. Check the file, or paste dates instead.</div>'}
+  return h;
+}
+function extraPage2(v,p){
+  if(v==='periods')return periodsPage(p);
+  if(v==='pedit')return peditPage();
+  if(v==='pend')return pendPage(p);
+  if(v==='meds')return medsPage(p);
+  if(v==='medform')return medformPage();
+  if(v==='appts')return apptsPage(p);
+  if(v==='apptform')return apptformPage(p);
+  if(v==='month')return monthPage(p);
+  if(v==='custom')return customPage(p);
+  if(v==='import')return importPage(p);
+  if(v==='timeline')return sheetHead('Timeline & search')+`<input id="tlq" data-i="tlq" type="search" placeholder="Search notes, symptoms, medication…" value="${esc(SH.q||'')}" style="margin-bottom:10px"><div id="tlres">${tlHtml(p,SH.q,SH.n||30)}</div>`;
+  return null;
+}
+const INP={tlq(v){SH.q=v;SH.n=30;const el=document.getElementById('tlres');if(el)el.innerHTML=tlHtml(P(),SH.q,30)}};
+document.addEventListener('input',ev=>{const t=ev.target.closest('[data-i]');if(!t)return;const f=INP[t.dataset.i];if(f)f(t.value,t)});
+
 /* ---------- rendering ---------- */
 function applyTheme(){
   const t=L.theme==='auto'?(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'):L.theme;
@@ -449,7 +664,7 @@ function applyTheme(){
 function render(){
   applyTheme();document.body.classList.remove('nonav');
   const app=$('#app'),nav=$('#nav');
-  const p=P();
+  const p=P();syncLists(p);
   if(!p&&profs().length){const f=profs()[0];L.active=f.id;saveL();return render()}
   if(!p){SH={t:'prof',first:true};app.innerHTML='';nav.innerHTML='';document.body.classList.add('nonav');return renderSheet()}
   if(p.pin&&!UNLOCK[p.id]){SH={t:'pin',pid:p.id};app.innerHTML='';nav.innerHTML='';document.body.classList.add('nonav');return renderSheet()}
@@ -472,7 +687,7 @@ function ringSvg(frac,col,sub){
 function todayView(p,c){
   const t=todayS(),tn=dn(t),e=getE(p.id,t)||{};
   let h=greet(p)+(p.qdone?'':`<div class="card"><div class="row sp"><div><b>Make it yours</b><div class="mut">A few quick questions for tips that fit you</div></div><button class="btn sm" data-a="startq">Start</button></div></div>`);
-  const al=alerts(p,c);notifyOnce(p,al);
+  const al=alerts(p,c).concat(extraAlerts(p));notifyOnce(p,al);
   if(p.mode==='pregnant'&&p.lmp){
     const days=tn-dn(p.lmp),wk=Math.floor(days/7),d=days%7,due=dn(p.lmp)+280,tri=wk<13?1:wk<27?2:3;
     const fr=FRUIT[Math.min(40,Math.max(4,wk))];
@@ -487,7 +702,7 @@ function todayView(p,c){
     else if(c.phase==='menstrual'){main='Period';sub='Day '+c.cycleDay}
     else{main=dnx+'';sub='day'+(dnx===1?'':'s')+' until period'}
     h+=`<div class="card" style="text-align:center"><div class="ring">${ringSvg(c.cycleDay/c.avgC,ph[1])}<div class="mid"><div class="mut">Cycle day ${c.cycleDay}</div><div class="big" style="font-size:40px;line-height:1.1">${main}</div><div>${sub}</div><div style="color:${ph[1]};font-weight:700;margin-top:4px">${ph[0]}</div></div></div>
-    <div class="row" style="justify-content:center;gap:8px"><button class="btn" data-a="startnow">🩸 Period started today</button><button class="btn alt" data-a="log" data-v="${t}">Log today</button></div></div>`;
+    <div class="row" style="justify-content:center;gap:8px;flex-wrap:wrap"><button class="btn" data-a="startnow">🩸 Period started today</button>${c.phase==='menstrual'?'<button class="btn alt" data-a="pend">✔ Period ended</button>':''}<button class="btn alt" data-a="log" data-v="${t}">Log today</button></div></div>`;
     if(al.length)h+=al.map(a=>`<div class="${a[2]==='w'?'warn':'info'}">${a[0]} ${esc(a[1])}</div>`).join('');
     const showFert=!minor(p)&&p.mode!=='menopause';
     h+=`<div class="g"><div class="card"><div class="mut">Next period</div><div class="big">${fmt(c.nextStart)}</div><div class="mut">${c.late>0?'late':'in '+dnx+' days'}</div></div>`;
@@ -497,7 +712,7 @@ function todayView(p,c){
   }
   if(p.mode==='pregnant'&&al.length)h+=al.map(a=>`<div class="info">${a[0]} ${esc(a[1])}</div>`).join('');
   const fc=forecast(p,c),fl=fc.length?fc:qaForecast(p,c);
-  h+=checkinCard(p,e);
+  h+=checkinCard(p,e)+medsCard(p,e)+apptCard(p);
   if(fl.length)h+=`<div class="card"><h3>🔮 You may feel</h3><div class="chips">${fl.map(z=>`<span class="chip">${esc(z)}</span>`).join('')}</div><div class="mut" style="margin-top:6px">${fc.length?'Based on your own logs.':'Based on what you told us.'}</div></div>`;
   // today's quick log
   h+=`<div class="card"><div class="row sp"><h3>Today</h3><button class="btn sm alt" data-a="log" data-v="${t}">Edit</button></div>`;
@@ -522,7 +737,7 @@ function calView(p,c){
     if(!fertOK&&(ty==='f'||ty==='o'||ty==='pms'&&false))ty='';
     if(p.mode==='pregnant'&&ty!=='p')ty='';
     const e=getE(p.id,s);
-    h+=`<div class="cell ${ty} ${n===tn?'today':''}" data-a="log" data-v="${s}">${d}${e&&!['p'].includes(ty)?'<span class="dot"></span>':''}</div>`;
+    h+=`<div class="cell ${ty} ${n===tn?'today':''}" data-a="log" data-v="${s}">${d}${e&&!['p'].includes(ty)?'<span class="dot"></span>':''}${(p.appts||[]).some(a=>!a.del&&!a.done&&a.date===s)?'<span class="ap">📌</span>':''}</div>`;
   }
   h+=`</div><div class="leg"><span><i style="background:var(--per)"></i>Period</span><span><i style="background:#ffd9dc;border:1px dashed var(--per)"></i>Predicted</span>${fertOK?'<span><i style="background:#c9f2ec"></i>Fertile</span><span><i style="background:var(--ovu)"></i>Ovulation</span>':''}<span><i style="background:#ffe9c2"></i>PMS</span><span><i style="background:var(--ink);opacity:.5;border-radius:50%"></i>Logged</span></div>`;
   h+=`<div class="row" style="margin-top:14px"><button class="btn alt block" data-a="addperiod">＋ Add a period (past or current)</button></div>`;
@@ -566,7 +781,7 @@ function insView(p,c){
   h+=`<div class="card"><h3>Temperature this cycle</h3>${svgLine(pts,c.ov-cs+1)}<div class="mut">Purple line is the predicted ovulation day.</div></div>`;
   const rec=es.filter(e=>dn(e.date)>=c.today-30);const w=rec.filter(e=>e.water).map(e=>e.water),sl=rec.filter(e=>e.sleep).map(e=>parseFloat(e.sleep));
   if(w.length||sl.length)h+=`<div class="card"><h3>Last 30 days</h3>${w.length?`<div>💧 Water: <b>${avg(w).toFixed(1)}</b> glasses/day</div>`:''}${sl.length?`<div>😴 Sleep: <b>${avg(sl).toFixed(1)}</b> hours/night</div>`:''}</div>`;
-  h+=`<button class="btn alt block" data-a="page" data-v="report">🩺 Doctor report (print or save as PDF)</button>`;
+  h+=`<div class="g"><button class="btn alt" data-a="page" data-v="month">🗓️ Monthly summary</button><button class="btn alt" data-a="page" data-v="timeline">🔎 Timeline</button></div><button class="btn alt block" style="margin-top:10px" data-a="page" data-v="report">🩺 Doctor report (print or save as PDF)</button>`;
   return h;
 }
 function moreView(p,c){
@@ -575,6 +790,13 @@ function moreView(p,c){
   ${row('👨‍👩‍👧','Family & profiles','page','profiles',profs().length+' profile'+(profs().length>1?'s':''))}
   ${row('⚙️','Edit '+esc(p.name)+"'s settings",'editprof',p.id)}
   ${row('✨','Personalise & my answers','startq','','Tips tailored to you')}
+  ${row('🩸','Periods: edit & history','page','periods')}
+  ${row('💊','Medication & supplements','page','meds',medsOf(p).length?medsOf(p).length+' added':'')}
+  ${row('📌','Appointments','page','appts')}
+  ${row('🗓️','Monthly summary','page','month')}
+  ${row('🔎','Timeline & search','page','timeline')}
+  ${row('🧩','My symptoms & moods','page','custom')}
+  ${row('📥','Import periods','page','import')}
   ${row('🔔','Reminders','page','rem')}
   ${row('📚','Learn & health library','page','learn')}
   ${row('🤰','Pregnancy tools','page','preg')}
@@ -614,7 +836,7 @@ function logSheet(p){
   h+=`</div><div class="card"><h3>Body</h3><div class="g"><div><label>Temperature (°C)</label><input type="number" step="0.01" inputmode="decimal" value="${e.bbt||''}" data-c="num" data-f="bbt"></div><div><label>Weight (kg)</label><input type="number" step="0.1" inputmode="decimal" value="${e.wt||''}" data-c="num" data-f="wt"></div></div></div>
   <div class="card"><h3>Lifestyle</h3><div class="row sp"><span>💧 Water (glasses)</span><span><button class="btn sm alt" data-a="inc" data-f="water" data-v="-1">−</button> <b style="margin:0 6px">${e.water||0}</b> <button class="btn sm" data-a="inc" data-f="water" data-v="1">＋</button></span></div>
   <label>Sleep (hours)</label><input type="number" step="0.25" inputmode="decimal" value="${e.sleep||''}" data-c="num" data-f="sleep"><label>Sleep quality</label>${chipsHtml([['good','Well'],['ok','Okay'],['poor','Badly']],e.sleepq,'sleepq',false)}<label>Exercise</label>${chipsHtml(EX,e.ex,'ex',false)}<label>Medication / supplements</label><input type="text" value="${esc(e.meds||'')}" data-c="txt" data-f="meds" placeholder="e.g. folic acid, ibuprofen"></div>
-  <div class="card"><h3>Notes</h3><textarea rows="3" data-c="txt" data-f="note" placeholder="Anything else to remember…">${esc(e.note||'')}</textarea></div>
+  ${medLogCard(p,e)}<div class="card"><h3>Notes</h3><textarea rows="3" data-c="txt" data-f="note" placeholder="Anything else to remember…">${esc(e.note||'')}</textarea></div>
   <div class="stickb"><button class="btn block" data-a="close">Done</button></div>`;
   return h;
 }
@@ -636,6 +858,7 @@ function pinSheet(){const p=S.profiles[SH.pid];return `<div style="text-align:ce
 function periodForm(){const t=todayS();return sheetHead('Add a period')+`<div class="card"><label>First day of period</label><input id="pd_s" type="date" max="${t}" value="${t}"><label>Last day of bleeding (leave empty if still ongoing)</label><input id="pd_e" type="date" max="${t}"><label>Flow</label><select id="pd_f"><option value="2">Light</option><option value="3" selected>Medium</option><option value="4">Heavy</option></select></div><button class="btn block" data-a="saveperiod">Save period</button>`}
 function pageSheet(v,p){
   const ex=extraPage(v,p);if(ex)return ex;
+  const ex2=extraPage2(v,p);if(ex2)return ex2;
   const back=['profiles','rem','learn','preg','priv','sync','backup','look','about','report'].includes(v)?'close':'page';
   if(v==='profiles')return sheetHead('Family & profiles')+`<div class="card list">${profs().map(x=>`<div data-a="editprof" data-v="${x.id}"><span>${esc(x.avatar)} ${esc(x.name)}${x.id===p.id?' (open)':''}<div class="mut">${x.pin?'PIN protected · ':''}${{track:'Cycle tracking',ttc:'Trying to conceive',pregnant:'Pregnancy',menopause:'Perimenopause'}[x.mode]||''}</div></span><span class="mut">Edit ›</span></div>`).join('')}</div><button class="btn block" data-a="addprof">＋ Add family member</button><div class="info">Each profile keeps its own data. Add a PIN to a profile so only that person can open it. With cloud sync, every family device sees the same profiles.</div>`;
   if(v==='rem'){const r=p.rem||{};const tg=(k,l)=>`<div class="row sp" style="padding:8px 0"><span>${l}</span><span class="chip ${r[k]!==undefined?(r[k]?'on':''):(['period','fertile','log'].includes(k)?'on':'')}" data-a="remtog" data-v="${k}">${r[k]===undefined?(['period','fertile','log'].includes(k)?'On':'Off'):(r[k]?'On':'Off')}</span></div>`;
@@ -651,7 +874,7 @@ function pageSheet(v,p){
   if(v==='sync')return syncSheet();
   if(v==='backup')return sheetHead('Backup & export')+`<div class="card"><button class="btn block" data-a="exportjson">💾 Download full backup (JSON)</button><button class="btn alt block" style="margin-top:10px" data-a="exportcsv">📄 Export ${esc(p.name)}'s log (CSV)</button><label style="margin-top:14px">Restore from a backup file</label><input type="file" accept=".json,application/json" data-c="import"></div><div class="info">Restoring merges the backup with what is on this device. Newer entries win.</div>`;
   if(v==='look')return sheetHead('Appearance')+`<div class="card"><label>Theme</label>${chipsHtml([['auto','Automatic'],['light','Light'],['dark','Dark']],L.theme,'theme',false).replace(/data-a="one"/g,'data-a="theme"')}</div>`;
-  if(v==='about')return sheetHead('About & updates')+`<div class="card"><h3>ZYBUX Cycle</h3><div>Version <b>${VERSION}</b></div><p class="mut">Period and cycle tracker for families. Predictions, daily logging, insights, pregnancy tools and encrypted family sync.</p><button class="btn block" data-a="update">🔄 Check for update</button></div><div class="info"><b>1.1.2</b>: version number shown next to the app name.</div><div class="info"><b>1.1.1</b>: fixed screens that would not scroll after opening a menu.</div><div class="info"><b>New in 1.1.0</b><br>• Menus stay on screen with the bottom bar always visible<br>• Quick questions to personalise your app<br>• For you tab with personal tips and reasons<br>• Daily check-in, symptom forecast, streaks and badges<br>• Feel better guide, cycle guide and myth or fact quiz</div><div class="info"><b>Important</b><br>ZYBUX Cycle gives general information and estimates. It is not a medical device, and it must not be used as contraception or to diagnose anything. Speak to a doctor about health concerns.</div>`;
+  if(v==='about')return sheetHead('About & updates')+`<div class="card"><h3>ZYBUX Cycle</h3><div>Version <b>${VERSION}</b></div><p class="mut">Period and cycle tracker for families. Predictions, daily logging, insights, pregnancy tools and encrypted family sync.</p><button class="btn block" data-a="update">🔄 Check for update</button></div><div class="info"><b>New in 1.2.0</b><br>• Edit, delete and undo periods, plus a Period ended button<br>• Medication and supplement checklist with reminders<br>• Appointments with reminders<br>• Monthly summary to copy or print<br>• Your own symptoms and moods<br>• Timeline with search<br>• Import periods from other apps</div><div class="info"><b>1.1.2</b>: version number shown next to the app name.</div><div class="info"><b>1.1.1</b>: fixed screens that would not scroll after opening a menu.</div><div class="info"><b>New in 1.1.0</b><br>• Menus stay on screen with the bottom bar always visible<br>• Quick questions to personalise your app<br>• For you tab with personal tips and reasons<br>• Daily check-in, symptom forecast, streaks and badges<br>• Feel better guide, cycle guide and myth or fact quiz</div><div class="info"><b>Important</b><br>ZYBUX Cycle gives general information and estimates. It is not a medical device, and it must not be used as contraception or to diagnose anything. Speak to a doctor about health concerns.</div>`;
   if(v==='report')return reportHtml(p);
   return sheetHead('')+'';
 }
@@ -673,6 +896,42 @@ function addPeriodRange(pid,s,e,flow){
   for(let d=a;d<=Math.max(a,end);d++)setE(pid,sd(d),x=>{if(!x.flow||x.flow<2)x.flow=flow});
 }
 const ACT={
+  undo(){if(UNDO){UNDO();UNDO=null;$('#toast').style.display='none'}},
+  pedit(v){const q=v.split('|').map(Number);go({t:'page',v:'pedit',os:q[0],oe:q[1],s:sd(q[0]),e:sd(q[1])})},
+  pesave(){const p=P(),os=SH.os,oe=SH.oe,a=$('#pe_s').value,b=$('#pe_e').value;if(!a||!b||dn(b)<dn(a)){toast('Check the dates');return}
+    const ns=dn(a),ne=dn(b),sn=snapshot(p.id,Math.min(os,ns),Math.max(oe,ne)),old={};
+    for(let d=os;d<=oe;d++){const e=getE(p.id,sd(d));if(e&&e.flow)old[d]=e.flow}
+    clearFlow(p.id,os,oe);for(let d=ns;d<=ne;d++)setE(p.id,sd(d),e=>{e.flow=old[d]>=2?old[d]:3});
+    back();toastUndo('Period updated',()=>restoreSnap(sn))},
+  pdel(v){const p=P(),q=v.split('|').map(Number),sn=snapshot(p.id,q[0],q[1]);clearFlow(p.id,q[0],q[1]);if(SH&&SH.v==='pedit')back();else render();toastUndo('Period deleted',()=>restoreSnap(sn))},
+  pend(){go({t:'page',v:'pend',d:todayS()})},
+  pendsave(){const p=P(),c=calc(p),lp=c.periods[c.periods.length-1];if(!lp){toast('No period to end');return}
+    const v=$('#pn_d').value;if(!v){toast('Pick the last day');return}const d=dn(v);if(d<lp.start){toast('That is before the period started');return}
+    const fill=$('#pn_fill').checked,sn=snapshot(p.id,lp.start,Math.max(d,lp.end));
+    if(d<lp.end)clearFlow(p.id,d+1,lp.end);else if(fill)for(let x=lp.end+1;x<=d;x++)setE(p.id,sd(x),e=>{if(!e.flow||e.flow<2)e.flow=2});
+    setProf(p.id,{pend:sd(d)});back();toastUndo('Period marked as ended',()=>{restoreSnap(sn);setProf(p.id,{pend:null})})},
+  medpre(v){const p=P(),m=(p.meds||[]).slice();if(m.some(x=>!x.del&&x.name===v)){toast('Already added');return}m.push({id:uid(),name:v});setProf(p.id,{meds:m});render();toast(v+' added')},
+  medform(){go({t:'page',v:'medform'})},
+  mededit(v){const m=medsOf(P()).find(x=>x.id===v);if(m)go({t:'page',v:'medform',id:v,name:m.name,time:m.time||''})},
+  medsave(){const p=P(),n=$('#md_n').value.trim(),t=$('#md_t').value;if(!n){toast('Enter a name');return}const m=(p.meds||[]).slice();
+    if(SH.id){const i=m.findIndex(x=>x.id===SH.id);if(i>=0)m[i]=Object.assign({},m[i],{name:n,time:t})}else m.push({id:uid(),name:n,time:t});setProf(p.id,{meds:m});back();toast('Saved')},
+  meddel(v){const p=P(),m=(p.meds||[]).map(x=>x.id===v?Object.assign({},x,{del:true}):x);setProf(p.id,{meds:m});back();toast('Removed')},
+  apptform(){go({t:'page',v:'apptform'})},
+  apptedit(v){const a=apptsOf(P()).find(x=>x.id===v);if(a)go({t:'page',v:'apptform',id:v,title:a.title,date:a.date,notes:a.notes||''})},
+  apptpre(v){SH.title=v;SH.date=$('#ap_d').value;SH.notes=$('#ap_n').value;render()},
+  apptsave(){const p=P(),t=$('#ap_t').value.trim(),d=$('#ap_d').value,n=$('#ap_n').value.trim();if(!t||!d){toast('Enter a title and a date');return}const l=(p.appts||[]).slice();
+    if(SH.id){const i=l.findIndex(x=>x.id===SH.id);if(i>=0)l[i]=Object.assign({},l[i],{title:t,date:d,notes:n})}else l.push({id:uid(),title:t,date:d,notes:n});setProf(p.id,{appts:l});back();toast('Saved')},
+  apptdone(v){const p=P(),l=(p.appts||[]).map(x=>x.id===v?Object.assign({},x,{done:!x.done}):x);setProf(p.id,{appts:l});render()},
+  apptdel(v){const p=P(),l=(p.appts||[]).map(x=>x.id===v?Object.assign({},x,{del:true}):x);setProf(p.id,{appts:l});back();toast('Deleted')},
+  monthnav(v){const n=new Date();let y=SH.my!=null?SH.my:n.getFullYear(),m=(SH.mm!=null?SH.mm:n.getMonth())+parseInt(v);if(m<0){m=11;y--}if(m>11){m=0;y++}SH.my=y;SH.mm=m;render()},
+  copysum(){const p=P(),n=new Date(),y=SH.my!=null?SH.my:n.getFullYear(),m=SH.mm!=null?SH.mm:n.getMonth(),title=new Date(Date.UTC(y,m,1)).toLocaleDateString('en-GB',{month:'long',year:'numeric',timeZone:'UTC'});
+    const txt=summaryText(p,monthData(p,y,m),title);try{navigator.clipboard.writeText(txt).then(()=>toast('Summary copied')).catch(()=>toast('Could not copy. Use Print instead'))}catch(e){toast('Could not copy. Use Print instead')}},
+  addcustom(){const p=P(),t=$('#cu_t').value,n=$('#cu_n').value.trim(),ic=$('#cu_ic').value.trim();if(!n){toast('Enter a name');return}const c=Object.assign({sym:[],mood:[]},p.custom||{});c[t]=(c[t]||[]).concat([{k:'x_'+uid(),l:n,ic:ic||'🔹'}]);setProf(p.id,{custom:c});render();toast('Added')},
+  delcustom(v){const p=P(),q=v.split('|'),c=Object.assign({sym:[],mood:[]},p.custom||{});c[q[0]]=(c[q[0]]||[]).filter(x=>x.k!==q[1]);setProf(p.id,{custom:c});render()},
+  tlmore(){SH.n=(SH.n||30)+30;render()},
+  impread(){SH.imp=parseImport($('#imp_t').value,'',P().periodLen||5);render()},
+  impgo(){const p=P(),imp=SH.imp||[];if(!imp.length)return;const a=Math.min(...imp.map(r=>r.s)),b=Math.max(...imp.map(r=>r.e)),sn=snapshot(p.id,a,b);
+    imp.forEach(r=>{for(let d=r.s;d<=r.e;d++)setE(p.id,sd(d),e=>{if(!e.flow||e.flow<2)e.flow=r.f>=2?r.f:2})});SH.imp=null;back();toastUndo('Imported '+imp.length+' period'+(imp.length>1?'s':''),()=>restoreSnap(sn))},
   qchip(v,f){setE(L.active,todayS(),e=>{const a=(e[f]||[]).slice(),i=a.indexOf(v);i>=0?a.splice(i,1):a.push(v);e[f]=a});render()},
   qone(v,f){setE(L.active,todayS(),e=>{if(e[f]===v)delete e[f];else e[f]=v});render()},
   save(v){const p=P(),a=(p.saved||[]).slice(),i=a.indexOf(v);i>=0?a.splice(i,1):a.push(v);setProf(p.id,{saved:a});render()},
@@ -742,6 +1001,7 @@ const ACT={
   async update(){try{const rs=await navigator.serviceWorker.getRegistrations();for(const r of rs)await r.unregister();const ks=await caches.keys();for(const k of ks)await caches.delete(k)}catch(e){}toast('Updating…');setTimeout(()=>location.reload(),600)}
 };
 const CHG={
+  impfile(v,f,t){const file=t.files[0];if(!file)return;const rd=new FileReader();rd.onload=()=>{SH.imp=parseImport(String(rd.result).slice(0,2000000),file.name,P().periodLen||5);render()};rd.readAsText(file)},
   num(v,f){setE(L.active,SH.d,e=>{if(v===''||isNaN(parseFloat(v)))delete e[f];else e[f]=parseFloat(v)});render()},
   txt(v,f){setE(L.active,SH.d,e=>{if(v.trim())e[f]=v.trim();else delete e[f]});render()},
   pilltime(v){const p=P(),r=Object.assign({},p.rem||{});r.pillTime=v;setProf(p.id,{rem:r})},
