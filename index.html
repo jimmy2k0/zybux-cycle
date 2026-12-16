@@ -2,7 +2,7 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>ZYBUX Cycle</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -11,6 +11,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ZYBUX Cycle">
 <style>
+html,body,button,input,select,textarea,.cell,.chip,.btn,nav,.card,[data-a]{touch-action:manipulation;-webkit-text-size-adjust:100%}
+input,select,textarea{font-size:16px}
 :root{--nav:64px;--bg:#fff7f9;--card:#fff;--ink:#2b2030;--mut:#7d6f85;--line:#f0e1e8;--acc:#e8567f;--acc2:#ffe3ec;--per:#e5484d;--fer:#12a594;--ovu:#7c5cff;--lut:#d6409f;--fol:#f5a524;--r:18px}
 [data-theme=dark]{--bg:#17111b;--card:#241b2a;--ink:#f6eef8;--mut:#a897b2;--line:#372a40;--acc:#ff6f98;--acc2:#3a2431}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -78,7 +80,7 @@ label{font-size:13px;color:var(--mut);display:block;margin:10px 0 4px}
 <script>
 'use strict';
 /* ZYBUX Cycle — period & cycle health tracker. Version below shown in More > About. */
-const VERSION='1.2.0';
+const VERSION='1.3.0';
 const LS='zc_state_v1',LL='zc_local_v1';
 const jl=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 let S=jl(LS)||{profiles:{},entries:{}};
@@ -193,7 +195,7 @@ const FRUIT={4:'poppy seed',5:'sesame seed',6:'lentil',7:'blueberry',8:'raspberr
 const PTIP={1:'First trimester: rest when you can, small frequent meals help nausea, and take folic acid as advised.',2:'Second trimester: energy often returns. Keep up gentle exercise and attend your scans.',3:'Third trimester: practise your birth plan, pack your bag and count baby movements daily.'};
 
 /* ---------- option lists ---------- */
-const SYM=[['cramps','Cramps','🤕'],['headache','Headache','🤯'],['bloating','Bloating','🎈'],['breast','Tender breasts','💗'],['back','Back pain','🪑'],['acne','Acne','🔴'],['fatigue','Fatigue','😴'],['nausea','Nausea','🤢'],['cravings','Cravings','🍫'],['insomnia','Insomnia','🌙'],['dizzy','Dizziness','💫'],['constip','Constipation','🚽'],['diarr','Diarrhoea','💧'],['hot','Hot flushes','🔥'],['joint','Joint pain','🦴'],['pelvic','Pelvic pain','⚡'],['hair','Hair changes','💇'],['libido','Low libido','🧊']];
+const SYM=[['sweats','Night sweats','💦'],['fog','Brain fog','🌫️'],['dry','Vaginal dryness','🌵'],['palp','Palpitations','💓'],['skin','Dry or itchy skin','🧴'],['cramps','Cramps','🤕'],['headache','Headache','🤯'],['bloating','Bloating','🎈'],['breast','Tender breasts','💗'],['back','Back pain','🪑'],['acne','Acne','🔴'],['fatigue','Fatigue','😴'],['nausea','Nausea','🤢'],['cravings','Cravings','🍫'],['insomnia','Insomnia','🌙'],['dizzy','Dizziness','💫'],['constip','Constipation','🚽'],['diarr','Diarrhoea','💧'],['hot','Hot flushes','🔥'],['joint','Joint pain','🦴'],['pelvic','Pelvic pain','⚡'],['hair','Hair changes','💇'],['libido','Low libido','🧊']];
 const MOOD=[['happy','Happy','😊'],['calm','Calm','😌'],['energetic','Energetic','⚡'],['confident','Confident','😎'],['sensitive','Sensitive','🥺'],['sad','Sad','😢'],['anxious','Anxious','😰'],['irritable','Irritable','😠'],['swings','Mood swings','🎭'],['stressed','Stressed','😫'],['low','Low energy','🪫'],['apathetic','Apathetic','😶']];
 const DIS=[['none','None'],['sticky','Sticky'],['creamy','Creamy'],['eggwhite','Egg white'],['watery','Watery'],['unusual','Unusual']];
 const SEX=[['prot','Protected sex'],['unprot','Unprotected sex'],['withdraw','Withdrawal'],['high','High sex drive'],['self','Masturbation'],['none','No sex']];
@@ -318,7 +320,7 @@ const qList=p=>QS.filter(q=>!(q.adult&&minor(p))).map(q=>q.k==='int'&&minor(p)?O
 const CAT2INT={'Nutrition':'nutrition','Movement':'fitness','Mind':'mind','Sleep':'sleep','Skin':'skin','Fertility':'fertility','Sexual health':'sex','Period care':'period','Pregnancy':'pregnancy'};
 const R=(id,cat,ic,t,b,f,w)=>({id,cat,ic,t,b,f,w});
 const RECS=[
-R('kit','Period care','🎒','Pack your period kit','Your period is due soon. Keep pads or tampons, spare underwear and pain relief in your bag.',x=>x.dnx!=null&&x.dnx>=0&&x.dnx<=3&&!x.preg&&!x.meno?8:0,x=>'your period is due in '+x.dnx+' day'+(x.dnx===1?'':'s')),
+R('kit','Period care','🎒','Pack your period kit','Your period is due soon. Keep pads or tampons, spare underwear and pain relief in your bag.',x=>x.dnx!=null&&x.dnx>=0&&x.dnx<=3&&!x.preg&&!x.post?8:0,x=>'your period is due in '+x.dnx+' day'+(x.dnx===1?'':'s')),
 R('heat','Period care','♨️','Heat for cramps','A hot water bottle or warm bath on your lower belly can ease cramps. Gentle stretching helps too.',x=>!x.preg&&(x.sym.has('cramps')||x.pain>=3)?9:(x.phase==='menstrual'&&(x.q.pain==='moderate'||x.q.pain==='severe')?7:0),x=>x.sym.has('cramps')||x.pain>=3?'you logged cramps or pain recently':'you told us your periods can be painful'),
 R('iron','Nutrition','🥬','Top up on iron',x=>(x.diet.includes('vegan')||x.diet.includes('vegetarian')?'Lentils, beans, tofu, dark leafy greens and fortified cereals are good iron sources.':'Red meat, lentils, beans and dark leafy greens are good iron sources.')+' Add vitamin C (orange, peppers) to help your body absorb it.',x=>x.phase==='menstrual'||x.flow4>=2||x.dx.includes('anaemia')?6:0,x=>x.flow4>=2?'you logged heavy flow':x.dx.includes('anaemia')?'you mentioned anaemia':'you are on your period'),
 R('moveperiod','Movement','🧘','Go gently while bleeding','Walking, yoga or swimming often feel better than hard training during your period. Listen to your body.',x=>x.phase==='menstrual'?6:0,x=>'you are on your period'),
@@ -350,8 +352,13 @@ R('pt1','Pregnancy','🌱','First trimester','Rest when you can, take folic acid
 R('pt2','Pregnancy','🌼','Second trimester','Energy often returns. Keep up gentle exercise, go to your scans, and start thinking about antenatal classes.',x=>x.preg&&x.tri===2?6:0,x=>'you are in your second trimester'),
 R('pt3','Pregnancy','🧳','Third trimester','Pack your hospital bag, know the signs of labour, and count baby movements every day. Call your midwife if movements slow down.',x=>x.preg&&x.tri===3?6:0,x=>'you are in your third trimester'),
 R('pmove','Pregnancy','🚶','Moving in pregnancy','Walking, swimming and antenatal yoga are usually safe. Stop and get advice if you have pain, bleeding or feel faint.',x=>x.preg?4:0,x=>'you are tracking a pregnancy'),
-R('hot','Mind','🔥','Hot flushes','Layers, a cooler bedroom, less caffeine and alcohol, and slow breathing can help. Your doctor can discuss other options.',x=>x.meno||x.sym.has('hot')?8:0,x=>x.sym.has('hot')?'you logged hot flushes':'you are tracking perimenopause'),
-R('bones','Nutrition','🦴','Look after your bones','Calcium (dairy or fortified alternatives), vitamin D and weight-bearing exercise such as walking or strength work protect bones around menopause.',x=>x.meno?6:0,x=>'you are tracking perimenopause'),
+R('hot','Mind','🔥','Hot flushes','Layers, a cooler bedroom, less caffeine and alcohol, and slow breathing can help. Your doctor can discuss other options.',x=>x.meno||x.sym.has('hot')?8:0,x=>x.sym.has('hot')?'you logged hot flushes':(x.post?'you are tracking menopause':'you are tracking perimenopause')),
+R('bones','Nutrition','🦴','Look after your bones','Calcium (dairy or fortified alternatives), vitamin D and weight-bearing exercise such as walking or strength work protect bones around menopause.',x=>x.meno?6:0,x=>x.post?'you are tracking menopause':'you are tracking perimenopause'),
+R('sweats','Mind','💦','Night sweats','Light cotton nightwear, layered bedding, a cool room and a fan can help. Avoid spicy food, alcohol and caffeine late in the day.',x=>x.meno&&(x.sym.has('sweats')||x.poorSleep)?8:0,x=>x.sym.has('sweats')?'you logged night sweats':'you are sleeping badly'),
+R('fog','Mind','🌫️','Brain fog and memory','Forgetfulness and poor focus are common around menopause. Sleep, exercise, notes and lists help, and it usually improves. Mention it to your doctor if it worries you.',x=>x.meno&&(x.sym.has('fog')||x.mood.has('anxious'))?7:(x.meno?3:0),x=>x.sym.has('fog')?'you logged brain fog':'you are tracking menopause changes'),
+R('dry','Sexual health','🌵','Vaginal dryness','Vaginal moisturisers and lubricants are safe and effective. Local oestrogen is another option a doctor or pharmacist can discuss. It is very common and treatable.',x=>x.meno&&x.adult&&(x.sym.has('dry')||x.sym.has('libido'))?8:0,x=>'you logged dryness or low libido'),
+R('hrt','Care','💊','Talk about HRT','If symptoms affect daily life, ask your GP about HRT and other options. A review once a year is usual. Track your symptoms here to show them what you have been feeling.',x=>x.meno?5:0,x=>x.post?'you are tracking menopause':'you are tracking perimenopause'),
+R('periirreg','Period care','🌀','Changing periods','In perimenopause, periods can come closer together or further apart and be lighter or heavier. See a doctor if you bleed very heavily, between periods, after sex, or after 12 months with no periods.',x=>x.peri?6:0,x=>'you are tracking perimenopause'),
 R('late','Period care','⏰','Period is late','Stress, illness, travel and changes in routine can all delay a period. If you could be pregnant, take a test. See a doctor if you are over a week late and a test is negative, or if you have severe pain.',x=>x.late>=3&&x.adult&&!x.preg?9:0,x=>'your period is '+x.late+' days late'),
 R('irreg','Period care','📉','Irregular cycles','Keep logging. More data makes predictions better and gives your doctor a clear picture. Large changes in cycle length are worth mentioning to a doctor.',x=>x.q.reg==='irregular'||x.c.var>9?6:0,x=>x.q.reg==='irregular'?'you said your cycles are irregular':'your cycle length varies by '+x.c.var+' days'),
 R('pcos','Nutrition','🥗','Living with PCOS','Steady blood sugar (protein and fibre with meals), regular movement and good sleep help many people with PCOS. Keep logging to spot patterns.',x=>x.dx.includes('pcos')?7:0,x=>'you mentioned PCOS'),
@@ -372,7 +379,7 @@ function ctxOf(p,c){
   rec.forEach(e=>{(e.sym||[]).forEach(s=>sym.add(s));(e.mood||[]).forEach(s=>mood.add(s));pain=Math.max(pain,e.pain||0);if(e.flow===4)flow4++;if(e.sleep)sleep=e.sleep;if(e.sleepq)sq.push(e.sleepq)});
   const te=getE(p.id,t)||{},last=es.length?dn(es[es.length-1].date):null;
   const wk=p.lmp?Math.floor((tn-dn(p.lmp))/7):null;
-  return {p,c,q,age:age(p),adult:!minor(p),minor:minor(p),phase:c.has?c.phase:null,dnx:c.has?c.nextStart-c.today:null,late:c.late||0,sym,mood,pain,flow4,water:te.water||0,sleep,poorSleep:(sleep&&sleep<6)||sq.includes('poor')||q.sleep==='poor',hour:new Date().getHours(),ttc:p.mode==='ttc',preg:p.mode==='pregnant',meno:p.mode==='menopause',month:new Date().getMonth(),pill:te.pill,tri:wk==null?null:(wk<13?1:wk<27?2:3),act:q.act,diet:q.diet||[],dx:q.dx||[],logGap:last==null?0:tn-last};
+  return {p,c,q,age:age(p),adult:!minor(p),minor:minor(p),phase:c.has?c.phase:null,dnx:c.has?c.nextStart-c.today:null,late:c.late||0,sym,mood,pain,flow4,water:te.water||0,sleep,poorSleep:(sleep&&sleep<6)||sq.includes('poor')||q.sleep==='poor',hour:new Date().getHours(),ttc:p.mode==='ttc',preg:p.mode==='pregnant',meno:p.mode==='menopause'||p.mode==='perimeno',peri:p.mode==='perimeno',post:p.mode==='menopause',month:new Date().getMonth(),pill:te.pill,tri:wk==null?null:(wk<13?1:wk<27?2:3),act:q.act,diet:q.diet||[],dx:q.dx||[],logGap:last==null?0:tn-last};
 }
 function recsFor(p,c){
   const x=ctxOf(p,c),ints=(p.q&&p.q.int)||[],out=[];
@@ -457,7 +464,7 @@ function clearFlow(pid,a,b){for(let d=a;d<=b;d++){const e=getE(pid,sd(d));if(e&&
 const fmtY=n=>fmt(n,{day:'numeric',month:'short',year:'numeric'});
 
 /* ----- medication / supplements ----- */
-const MEDPRE=['Folic acid','Vitamin D','Iron','Magnesium','Multivitamin','Omega-3','Birth control pill'];
+const MEDPRE=['HRT (oestrogen)','HRT patch/gel','Calcium','Folic acid','Vitamin D','Iron','Magnesium','Multivitamin','Omega-3','Birth control pill'];
 const medsOf=p=>(p.meds||[]).filter(m=>!m.del);
 function medsCard(p,e){
   const ms=medsOf(p);if(!ms.length)return '';const tk=e.taken||[];
@@ -478,6 +485,7 @@ const apptsOf=p=>(p.appts||[]).filter(a=>!a.del);
 function apptPresets(p){
   const a=['GP check-up','Dental check-up','Eye test','Blood test'],ag=age(p);
   if(!minor(p)){a.unshift('Contraception review');if(ag>=24&&ag<=64)a.unshift('Cervical screening');if(ag>=50&&ag<=71)a.unshift('Breast screening')}
+  if(p.mode==='perimeno'||p.mode==='menopause')a.unshift('HRT review','Bone density scan','Blood pressure check','Cholesterol check');
   if(p.mode==='pregnant')a.unshift('Midwife appointment','Pregnancy scan');
   return a;
 }
@@ -656,6 +664,20 @@ function extraPage2(v,p){
 const INP={tlq(v){SH.q=v;SH.n=30;const el=document.getElementById('tlres');if(el)el.innerHTML=tlHtml(P(),SH.q,30)}};
 document.addEventListener('input',ev=>{const t=ev.target.closest('[data-i]');if(!t)return;const f=INP[t.dataset.i];if(f)f(t.value,t)});
 
+/* ----- perimenopause / menopause ----- */
+const MENOSYM=['hot','sweats','insomnia','fog','joint','dry','libido','palp','skin','fatigue','headache','hair'];
+function menoCard(p){
+  if(p.mode!=='perimeno'&&p.mode!=='menopause')return '';
+  const c=calc(p),t=dn(todayS()),lp=c.periods.length?c.periods[c.periods.length-1]:null;
+  let h='<div class="card"><h3>🌡 '+(p.mode==='menopause'?'Menopause':'Perimenopause')+'</h3>';
+  if(lp){const m=Math.floor((t-lp.end)/30.4),dd=t-lp.end;
+    h+=`<div class="row sp"><span>Last period ended</span><b>${fmtY(lp.end)}</b></div><div class="mut" style="margin:4px 0 8px">${dd} days ago${p.mode==='menopause'?'':' · menopause is confirmed after 12 months without a period'}</div><div style="height:10px;background:var(--line,#eee);border-radius:6px;overflow:hidden"><div style="height:100%;width:${Math.min(100,Math.round(dd/365*100))}%;background:var(--pri,#d6336c)"></div></div><div class="mut" style="margin-top:4px">${dd>=365?'12 months or more without a period':Math.max(0,Math.ceil((365-dd)/30.4))+' months to 12 without a period'}</div>`;
+  }else h+='<div class="mut">Log your last period to track the months since.</div>';
+  const cnt={};for(let d=t-6;d<=t;d++){const e=getE(p.id,sd(d));if(e)(e.sym||[]).forEach(k=>{if(MENOSYM.includes(k))cnt[k]=(cnt[k]||0)+1})}
+  const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,4);
+  h+=`<div style="margin-top:12px"><b>Symptoms this week</b></div>`+(top.length?`<div class="chips" style="margin-top:6px">${top.map(x=>`<span class="chip">${esc(lbl(SYM,x[0]))} · ${x[1]}d</span>`).join('')}</div>`:'<div class="mut">None logged. Tap Log today to record hot flushes, sweats, sleep and mood.</div>');
+  return h+'</div>';
+}
 /* ---------- rendering ---------- */
 function applyTheme(){
   const t=L.theme==='auto'?(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'):L.theme;
@@ -721,7 +743,8 @@ function todayView(p,c){
   h+=`<div class="row sp" style="margin-top:12px"><span>💧 Water: <b>${e.water||0}</b> glasses</span><span><button class="btn sm alt" data-a="inc" data-f="water" data-v="-1">−</button> <button class="btn sm" data-a="inc" data-f="water" data-v="1">＋</button></span></div></div>`;
   const rl=recsFor(p,c);
   if(rl.length)h+='<div class="row sp" style="margin-top:14px"><h2 style="margin:0">For you today</h2><button class="btn sm alt" data-a="tab" data-v="exp">See all</button></div>'+rl.slice(0,3).map(o=>recCard(o,p)).join('');
-  if(c.has&&c.phase&&p.mode!=='pregnant'){const tp=TIPS[c.phase];h+=`<div class="card"><h3>💡 Today's insight</h3><div>${tp[(c.today)%tp.length]}</div></div>`}
+  h+=menoCard(p);
+  if(c.has&&c.phase&&p.mode!=='pregnant'&&p.mode!=='menopause'){const tp=TIPS[c.phase];h+=`<div class="card"><h3>💡 Today's insight</h3><div>${tp[(c.today)%tp.length]}</div></div>`}
   return h;
 }
 function calView(p,c){
@@ -846,7 +869,7 @@ function profForm(){
   return (first?`<div style="text-align:center;margin:20px 0"><div style="font-size:50px">🌸</div><h1>Welcome to ZYBUX Cycle</h1><p class="mut">Create the first profile. You can add family members (like mum and daughter) afterwards, each with their own private data.</p></div>`:sheetHead(ed?'Edit profile':'New profile'))+
   `<div class="card"><label>Name</label><input id="f_name" value="${esc(x.name||'')}" placeholder="e.g. Mum, Aisha"><label>Avatar</label><div class="chips" id="f_av">${AV.map(a=>`<span class="chip ${a===x.avatar?'on':''}" data-a="pickav" data-v="${a}">${a}</span>`).join('')}</div>
   <label>Year of birth</label><input id="f_by" type="number" inputmode="numeric" placeholder="e.g. 1990" value="${x.birthYear||''}">
-  <label>What would you like to do?</label><select id="f_mode"><option value="track" ${x.mode==='track'?'selected':''}>Track my cycle</option><option value="ttc" ${x.mode==='ttc'?'selected':''}>Get pregnant</option><option value="pregnant" ${x.mode==='pregnant'?'selected':''}>Track my pregnancy</option><option value="menopause" ${x.mode==='menopause'?'selected':''}>Perimenopause / menopause</option></select>
+  <label>What would you like to do?</label><select id="f_mode"><option value="track" ${x.mode==='track'?'selected':''}>Track my cycle</option><option value="ttc" ${x.mode==='ttc'?'selected':''}>Get pregnant</option><option value="pregnant" ${x.mode==='pregnant'?'selected':''}>Track my pregnancy</option><option value="perimeno" ${x.mode==='perimeno'?'selected':''}>Perimenopause (periods changing)</option><option value="menopause" ${x.mode==='menopause'?'selected':''}>Menopause (periods stopped)</option></select>
   <div class="g"><div><label>Usual cycle length</label><input id="f_cl" type="number" inputmode="numeric" value="${x.cycleLen||28}"></div><div><label>Usual period length</label><input id="f_pl" type="number" inputmode="numeric" value="${x.periodLen||5}"></div></div>
   ${ed?'':`<label>First day of last period</label><input id="f_lp" type="date" max="${todayS()}">`}
   <label>Pregnancy: first day of last period (only if pregnant)</label><input id="f_lmp" type="date" value="${x.lmp||''}">
@@ -860,7 +883,7 @@ function pageSheet(v,p){
   const ex=extraPage(v,p);if(ex)return ex;
   const ex2=extraPage2(v,p);if(ex2)return ex2;
   const back=['profiles','rem','learn','preg','priv','sync','backup','look','about','report'].includes(v)?'close':'page';
-  if(v==='profiles')return sheetHead('Family & profiles')+`<div class="card list">${profs().map(x=>`<div data-a="editprof" data-v="${x.id}"><span>${esc(x.avatar)} ${esc(x.name)}${x.id===p.id?' (open)':''}<div class="mut">${x.pin?'PIN protected · ':''}${{track:'Cycle tracking',ttc:'Trying to conceive',pregnant:'Pregnancy',menopause:'Perimenopause'}[x.mode]||''}</div></span><span class="mut">Edit ›</span></div>`).join('')}</div><button class="btn block" data-a="addprof">＋ Add family member</button><div class="info">Each profile keeps its own data. Add a PIN to a profile so only that person can open it. With cloud sync, every family device sees the same profiles.</div>`;
+  if(v==='profiles')return sheetHead('Family & profiles')+`<div class="card list">${profs().map(x=>`<div data-a="editprof" data-v="${x.id}"><span>${esc(x.avatar)} ${esc(x.name)}${x.id===p.id?' (open)':''}<div class="mut">${x.pin?'PIN protected · ':''}${{track:'Cycle tracking',ttc:'Trying to conceive',pregnant:'Pregnancy',perimeno:'Perimenopause',menopause:'Menopause'}[x.mode]||''}</div></span><span class="mut">Edit ›</span></div>`).join('')}</div><button class="btn block" data-a="addprof">＋ Add family member</button><div class="info">Each profile keeps its own data. Add a PIN to a profile so only that person can open it. With cloud sync, every family device sees the same profiles.</div>`;
   if(v==='rem'){const r=p.rem||{};const tg=(k,l)=>`<div class="row sp" style="padding:8px 0"><span>${l}</span><span class="chip ${r[k]!==undefined?(r[k]?'on':''):(['period','fertile','log'].includes(k)?'on':'')}" data-a="remtog" data-v="${k}">${r[k]===undefined?(['period','fertile','log'].includes(k)?'On':'Off'):(r[k]?'On':'Off')}</span></div>`;
     return sheetHead('Reminders')+`<div class="card">${tg('period','🩸 Period coming soon')}${tg('fertile','🌿 Fertile window')}${tg('log','📝 Evening log reminder')}${tg('pill','💊 Pill reminder')}${tg('water','💧 Water reminder')}<label>Pill time</label><input type="time" value="${r.pillTime||'08:00'}" data-c="pilltime"></div><button class="btn alt block" data-a="notifperm">Allow phone notifications</button><div class="info">Reminders appear on your Today screen and as notifications when the app is opened. Reminders while the app is closed need a push server, planned for a future version.</div>`}
   if(v==='learn')return sheetHead('Health library')+`<div class="card list">${LEARN.map((a,i)=>`<div data-a="page" data-v="art${i}"><span>${a[0]} ${a[1]}</span><span class="mut">›</span></div>`).join('')}</div><div class="mut">General information only. It is not medical advice.</div>`;
@@ -874,7 +897,7 @@ function pageSheet(v,p){
   if(v==='sync')return syncSheet();
   if(v==='backup')return sheetHead('Backup & export')+`<div class="card"><button class="btn block" data-a="exportjson">💾 Download full backup (JSON)</button><button class="btn alt block" style="margin-top:10px" data-a="exportcsv">📄 Export ${esc(p.name)}'s log (CSV)</button><label style="margin-top:14px">Restore from a backup file</label><input type="file" accept=".json,application/json" data-c="import"></div><div class="info">Restoring merges the backup with what is on this device. Newer entries win.</div>`;
   if(v==='look')return sheetHead('Appearance')+`<div class="card"><label>Theme</label>${chipsHtml([['auto','Automatic'],['light','Light'],['dark','Dark']],L.theme,'theme',false).replace(/data-a="one"/g,'data-a="theme"')}</div>`;
-  if(v==='about')return sheetHead('About & updates')+`<div class="card"><h3>ZYBUX Cycle</h3><div>Version <b>${VERSION}</b></div><p class="mut">Period and cycle tracker for families. Predictions, daily logging, insights, pregnancy tools and encrypted family sync.</p><button class="btn block" data-a="update">🔄 Check for update</button></div><div class="info"><b>New in 1.2.0</b><br>• Edit, delete and undo periods, plus a Period ended button<br>• Medication and supplement checklist with reminders<br>• Appointments with reminders<br>• Monthly summary to copy or print<br>• Your own symptoms and moods<br>• Timeline with search<br>• Import periods from other apps</div><div class="info"><b>1.1.2</b>: version number shown next to the app name.</div><div class="info"><b>1.1.1</b>: fixed screens that would not scroll after opening a menu.</div><div class="info"><b>New in 1.1.0</b><br>• Menus stay on screen with the bottom bar always visible<br>• Quick questions to personalise your app<br>• For you tab with personal tips and reasons<br>• Daily check-in, symptom forecast, streaks and badges<br>• Feel better guide, cycle guide and myth or fact quiz</div><div class="info"><b>Important</b><br>ZYBUX Cycle gives general information and estimates. It is not a medical device, and it must not be used as contraception or to diagnose anything. Speak to a doctor about health concerns.</div>`;
+  if(v==='about')return sheetHead('About & updates')+`<div class="card"><h3>ZYBUX Cycle</h3><div>Version <b>${VERSION}</b></div><p class="mut">Period and cycle tracker for families. Predictions, daily logging, insights, pregnancy tools and encrypted family sync.</p><button class="btn block" data-a="update">🔄 Check for update</button></div><div class="info"><b>New in 1.3.0</b><br>• Double-tap and pinch zoom switched off so the screen stays put<br>• Perimenopause and Menopause are now separate profile types, with a months-since-last-period tracker, a weekly symptom summary, new symptoms (night sweats, brain fog, dryness, palpitations, dry skin), HRT and calcium in medication, and menopause appointment quick picks and tips</div><div class="info"><b>1.2.0</b><br>• Edit, delete and undo periods, plus a Period ended button<br>• Medication checklist<br>• Appointments<br>• Monthly summary<br>• Your own symptoms and moods<br>• Timeline with search<br>• Import periods</div><div class="info" style="display:none"><b>1.2.0 details</b><br>• Edit, delete and undo periods, plus a Period ended button<br>• Medication and supplement checklist with reminders<br>• Appointments with reminders<br>• Monthly summary to copy or print<br>• Your own symptoms and moods<br>• Timeline with search<br>• Import periods from other apps</div><div class="info"><b>1.1.2</b>: version number shown next to the app name.</div><div class="info"><b>1.1.1</b>: fixed screens that would not scroll after opening a menu.</div><div class="info"><b>New in 1.1.0</b><br>• Menus stay on screen with the bottom bar always visible<br>• Quick questions to personalise your app<br>• For you tab with personal tips and reasons<br>• Daily check-in, symptom forecast, streaks and badges<br>• Feel better guide, cycle guide and myth or fact quiz</div><div class="info"><b>Important</b><br>ZYBUX Cycle gives general information and estimates. It is not a medical device, and it must not be used as contraception or to diagnose anything. Speak to a doctor about health concerns.</div>`;
   if(v==='report')return reportHtml(p);
   return sheetHead('')+'';
 }
@@ -1016,6 +1039,7 @@ if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.
 render();
 if(L.sync.id)syncNow(true);
 window.__zc={calc,S:()=>S,setE,setProf,ACT,render,P,uid,dn,sd,todayS,L:()=>L,hashPin};
+try{['gesturestart','gesturechange','gestureend'].forEach(n=>document.addEventListener(n,e=>e.preventDefault()));let lt=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-lt<350&&!e.target.closest('input,textarea,select'))e.preventDefault();lt=n},{passive:false})}catch(e){}
 </script>
 </body>
 </html>
