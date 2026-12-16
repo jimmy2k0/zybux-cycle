@@ -3,13 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>ZYBUX Cycle</title>
+<title>Our Cycle</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <meta name="theme-color" content="#e8567f">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="ZYBUX Cycle">
+<meta name="apple-mobile-web-app-title" content="Our Cycle">
 <style>
 html,body,button,input,select,textarea,.cell,.chip,.btn,nav,.card,[data-a]{touch-action:manipulation;-webkit-text-size-adjust:100%}
 input,select,textarea{font-size:16px}
@@ -84,8 +85,9 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;displa
 <div id="toast"></div>
 <script>
 'use strict';
-/* ZYBUX Cycle — period & cycle health tracker. Version below shown in More > About. */
-const VERSION='1.3.4';
+/* Our Cycle — period & cycle health tracker. Version below shown in More > About. */
+const VERSION='1.4.0';
+const LOGO=(n)=>`<svg width="${n}" height="${n}" viewBox="0 0 100 100" role="img" aria-label="Our Cycle logo" style="vertical-align:middle;border-radius:${Math.round(n*0.24)}px"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF7AA8"/><stop offset="1" stop-color="#A03E8C"/></linearGradient></defs><rect width="100" height="100" fill="url(#lg)"/><circle cx="50" cy="50" r="30" fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-dasharray="152 36.5" transform="rotate(-50 50 50)"/><circle cx="55.2" cy="20.5" r="5" fill="#FFE2AA"/><path d="M50 66C38 57 33 50 33 44C33 38 37 35 41.5 35C45 35 48 37 50 40C52 37 55 35 58.5 35C63 35 67 38 67 44C67 50 62 57 50 66Z" fill="#fff"/></svg>`;
 const LS='zc_state_v1',LL='zc_local_v1';
 const jl=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 let S=jl(LS)||{profiles:{},entries:{}};
@@ -303,7 +305,7 @@ function alerts(p,c){
 }
 function notifyOnce(p,list){
   if(!('Notification' in window)||Notification.permission!=='granted')return;
-  list.forEach(([i,t])=>{const k=todayS()+p.id+t;if(L.notified[k])return;L.notified[k]=1;try{new Notification('ZYBUX Cycle',{body:t})}catch(e){}});
+  list.forEach(([i,t])=>{const k=todayS()+p.id+t;if(L.notified[k])return;L.notified[k]=1;try{new Notification('Our Cycle',{body:t})}catch(e){}});
   const keys2=Object.keys(L.notified);if(keys2.length>200)keys2.slice(0,100).forEach(k=>delete L.notified[k]);saveL();
 }
 
@@ -528,7 +530,7 @@ function summaryText(p,d,title){
   if(d.water!=null)t+='Average water: '+d.water.toFixed(1)+' glasses\n';
   t+='Exercise days: '+d.ex+'\n';
   d.meds.forEach(m=>{t+=m[0]+': taken '+m[1]+' of '+m[2]+' days\n'});
-  return t+'\nCreated with ZYBUX Cycle '+VERSION;
+  return t+'\nCreated with Our Cycle '+VERSION;
 }
 function monthPage(p){
   const n=new Date(),y=SH.my!=null?SH.my:n.getFullYear(),m=SH.mm!=null?SH.mm:n.getMonth();
@@ -696,7 +698,7 @@ function render(){
   if(!p){SH={t:'prof',first:true};app.innerHTML='';nav.innerHTML='';document.body.classList.add('nonav');return renderSheet()}
   if(p.pin&&!UNLOCK[p.id]){SH={t:'pin',pid:p.id};app.innerHTML='';nav.innerHTML='';document.body.classList.add('nonav');return renderSheet()}
   const c=calc(p);
-  let h=`<div class="stick"><div class="top"><h1>${L.discreet?'📅 Calendar':'🌸 ZYBUX Cycle'} <span class="ver">v${VERSION}</span></h1><span class="mut">${esc(L.sync.id&&L.sync.msg?L.sync.msg:'')}</span></div>`;
+  let h=`<div class="stick"><div class="top"><h1>${L.discreet?'📅 Calendar':LOGO(28)+' Our Cycle'} <span class="ver">v${VERSION}</span></h1><span class="mut">${esc(L.sync.id&&L.sync.msg?L.sync.msg:'')}</span></div>`;
   h+=`<div class="profs">${profs().map(x=>`<div class="pchip ${x.id===p.id?'on':''}" data-a="switch" data-v="${x.id}"><span class="avatar">${esc(x.avatar||'👩')}</span>${esc(x.name)}${x.pin?' 🔒':''}</div>`).join('')}<div class="pchip" data-a="addprof">＋ Add</div></div></div>`;
   if(L.tab==='today')h+=todayView(p,c);
   else if(L.tab==='cal')h+=calView(p,c);
@@ -871,7 +873,7 @@ function logSheet(p){
 function profForm(){
   const ed=SH.id?S.profiles[SH.id]:null,x=ed||{avatar:'👩',cycleLen:28,periodLen:5,mode:'track'};
   const first=SH.first;
-  return (first?`<div style="text-align:center;margin:20px 0"><div style="font-size:50px">🌸</div><h1>Welcome to ZYBUX Cycle</h1><p class="mut">Create the first profile. You can add family members (like mum and daughter) afterwards, each with their own private data.</p></div>`:sheetHead(ed?'Edit profile':'New profile'))+
+  return (first?`<div style="text-align:center;margin:20px 0"><div>${LOGO(88)}</div><h1>Welcome to Our Cycle</h1><p class="mut">Create the first profile. You can add family members (like mum and daughter) afterwards, each with their own private data.</p></div>`:sheetHead(ed?'Edit profile':'New profile'))+
   `<div class="card"><label>Name</label><input id="f_name" value="${esc(x.name||'')}" placeholder="e.g. Mum, Aisha"><label>Avatar</label><div class="chips" id="f_av">${AV.map(a=>`<span class="chip ${a===x.avatar?'on':''}" data-a="pickav" data-v="${a}">${a}</span>`).join('')}</div>
   <label>Year of birth</label><input id="f_by" type="number" inputmode="numeric" placeholder="e.g. 1990" value="${x.birthYear||''}">
   <label>What would you like to do?</label><select id="f_mode"><option value="track" ${x.mode==='track'?'selected':''}>Track my cycle</option><option value="ttc" ${x.mode==='ttc'?'selected':''}>Get pregnant</option><option value="pregnant" ${x.mode==='pregnant'?'selected':''}>Track my pregnancy</option><option value="perimeno" ${x.mode==='perimeno'?'selected':''}>Perimenopause (periods changing)</option><option value="menopause" ${x.mode==='menopause'?'selected':''}>Menopause (periods stopped)</option></select>
@@ -902,7 +904,7 @@ function pageSheet(v,p){
   if(v==='sync')return syncSheet();
   if(v==='backup')return sheetHead('Backup & export')+`<div class="card"><button class="btn block" data-a="exportjson">💾 Download full backup (JSON)</button><button class="btn alt block" style="margin-top:10px" data-a="exportcsv">📄 Export ${esc(p.name)}'s log (CSV)</button><label style="margin-top:14px">Restore from a backup file</label><input type="file" accept=".json,application/json" data-c="import"></div><div class="info">Restoring merges the backup with what is on this device. Newer entries win.</div>`;
   if(v==='look')return sheetHead('Appearance')+`<div class="card"><label>Theme</label>${chipsHtml([['auto','Automatic'],['light','Light'],['dark','Dark']],L.theme,'theme',false).replace(/data-a="one"/g,'data-a="theme"')}</div>`;
-  if(v==='about')return sheetHead('About & updates')+`<div class="card"><h3>ZYBUX Cycle</h3><div>Version <b>${VERSION}</b></div><p class="mut">Period and cycle tracker for families. Predictions, daily logging, insights, pregnancy tools and encrypted family sync.</p><button class="btn block" data-a="update">🔄 Check for update</button></div><div class="info"><b>New in 1.3.4</b><br>• Even spacing between the stat cards<br>• Date on Today no longer wraps</div><div class="info"><b>1.3.3</b><br>• Fixed the Monthly summary showing blank<br>• Pain scale 1 to 10 now fits the screen</div><div class="info"><b>1.3.2</b><br>• Fixed date boxes running off the screen and the PIN hint text being cut off</div><div class="info"><b>1.3.1</b><br>• 25 more menopause and perimenopause symptoms (bladder, skin, mouth, eyes, mood, bleeding, joints and more)</div><div class="info"><b>1.3.0</b><br>• Double-tap and pinch zoom switched off so the screen stays put<br>• Perimenopause and Menopause are now separate profile types, with a months-since-last-period tracker, a weekly symptom summary, new symptoms (night sweats, brain fog, dryness, palpitations, dry skin), HRT and calcium in medication, and menopause appointment quick picks and tips</div><div class="info"><b>1.2.0</b><br>• Edit, delete and undo periods, plus a Period ended button<br>• Medication checklist<br>• Appointments<br>• Monthly summary<br>• Your own symptoms and moods<br>• Timeline with search<br>• Import periods</div><div class="info" style="display:none"><b>1.2.0 details</b><br>• Edit, delete and undo periods, plus a Period ended button<br>• Medication and supplement checklist with reminders<br>• Appointments with reminders<br>• Monthly summary to copy or print<br>• Your own symptoms and moods<br>• Timeline with search<br>• Import periods from other apps</div><div class="info"><b>1.1.2</b>: version number shown next to the app name.</div><div class="info"><b>1.1.1</b>: fixed screens that would not scroll after opening a menu.</div><div class="info"><b>New in 1.1.0</b><br>• Menus stay on screen with the bottom bar always visible<br>• Quick questions to personalise your app<br>• For you tab with personal tips and reasons<br>• Daily check-in, symptom forecast, streaks and badges<br>• Feel better guide, cycle guide and myth or fact quiz</div><div class="info"><b>Important</b><br>ZYBUX Cycle gives general information and estimates. It is not a medical device, and it must not be used as contraception or to diagnose anything. Speak to a doctor about health concerns.</div>`;
+  if(v==='about')return sheetHead('About & updates')+`<div class="card"><h3>${LOGO(22)} Our Cycle</h3><div>Version <b>${VERSION}</b></div><p class="mut">Period and cycle tracker for families. Predictions, daily logging, insights, pregnancy tools and encrypted family sync.</p><button class="btn block" data-a="update">🔄 Check for update</button></div><div class="info"><b>New in 1.4.0</b><br>• The app is now called <b>Our Cycle</b>, with a new logo and icon</div><div class="info"><b>1.3.4</b><br>• Even spacing between the stat cards<br>• Date on Today no longer wraps</div><div class="info"><b>1.3.3</b><br>• Fixed the Monthly summary showing blank<br>• Pain scale 1 to 10 now fits the screen</div><div class="info"><b>1.3.2</b><br>• Fixed date boxes running off the screen and the PIN hint text being cut off</div><div class="info"><b>1.3.1</b><br>• 25 more menopause and perimenopause symptoms (bladder, skin, mouth, eyes, mood, bleeding, joints and more)</div><div class="info"><b>1.3.0</b><br>• Double-tap and pinch zoom switched off so the screen stays put<br>• Perimenopause and Menopause are now separate profile types, with a months-since-last-period tracker, a weekly symptom summary, new symptoms (night sweats, brain fog, dryness, palpitations, dry skin), HRT and calcium in medication, and menopause appointment quick picks and tips</div><div class="info"><b>1.2.0</b><br>• Edit, delete and undo periods, plus a Period ended button<br>• Medication checklist<br>• Appointments<br>• Monthly summary<br>• Your own symptoms and moods<br>• Timeline with search<br>• Import periods</div><div class="info" style="display:none"><b>1.2.0 details</b><br>• Edit, delete and undo periods, plus a Period ended button<br>• Medication and supplement checklist with reminders<br>• Appointments with reminders<br>• Monthly summary to copy or print<br>• Your own symptoms and moods<br>• Timeline with search<br>• Import periods from other apps</div><div class="info"><b>1.1.2</b>: version number shown next to the app name.</div><div class="info"><b>1.1.1</b>: fixed screens that would not scroll after opening a menu.</div><div class="info"><b>New in 1.1.0</b><br>• Menus stay on screen with the bottom bar always visible<br>• Quick questions to personalise your app<br>• For you tab with personal tips and reasons<br>• Daily check-in, symptom forecast, streaks and badges<br>• Feel better guide, cycle guide and myth or fact quiz</div><div class="info"><b>Important</b><br>ZYBUX Cycle gives general information and estimates. It is not a medical device, and it must not be used as contraception or to diagnose anything. Speak to a doctor about health concerns.</div>`;
   if(v==='report')return reportHtml(p);
   return sheetHead('')+'';
 }
@@ -1024,7 +1026,7 @@ const ACT={
   async syncjoin(){const u=$('#sy_url').value.trim(),s=$('#sy_sec').value,id=$('#sy_id').value.trim();if(!u||!s||!id){toast('Fill server, secret and Family ID');return}L.sync={url:u,id,secret:s,last:0,msg:'Joining…'};saveL();await syncNow();render()},
   async syncnow(){await syncNow();toast(L.sync.msg)},
   unsync(){if(!confirm('Disconnect this device from cloud sync? Data stays on this phone.'))return;L.sync={url:'',id:'',secret:'',last:0,msg:''};saveL();render()},
-  exportjson(){dl('zybux-cycle-backup-'+todayS()+'.json',JSON.stringify(S),'application/json')},
+  exportjson(){dl('our-cycle-backup-'+todayS()+'.json',JSON.stringify(S),'application/json')},
   exportcsv(){const p=P(),rows=[['date','flow','pain','symptoms','mood','discharge','sex','pill','ovulation_test','pregnancy_test','temp_c','weight_kg','water','sleep_h','exercise','meds','note']];entriesOf(p.id).forEach(e=>rows.push([e.date,e.flow||'',e.pain||'',(e.sym||[]).join('|'),(e.mood||[]).join('|'),e.dis||'',(e.sex||[]).join('|'),e.pill||'',e.ov||'',e.preg||'',e.bbt||'',e.wt||'',e.water||'',e.sleep||'',e.ex||'',e.meds||'',e.note||'']));dl(p.name+'-cycle-log.csv',rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(',')).join('\n'),'text/csv')},
   async update(){try{const rs=await navigator.serviceWorker.getRegistrations();for(const r of rs)await r.unregister();const ks=await caches.keys();for(const k of ks)await caches.delete(k)}catch(e){}toast('Updating…');setTimeout(()=>location.reload(),600)}
 };
