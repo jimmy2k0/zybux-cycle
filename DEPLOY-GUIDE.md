@@ -1,4 +1,4 @@
-# ZYBUX Cycle v1.1.0 — Deploy, Install and Update Guide
+# ZYBUX Cycle v1.1.1 — Deploy, Install and Update Guide
 
 Everything below uses website buttons only. No Terminal needed.
 

@@ -41,7 +41,7 @@ nav .in{display:flex;max-width:560px;width:100%}
 nav button{flex:1;border:0;background:none;padding:9px 0 7px;color:var(--mut);font-size:10.5px;cursor:pointer}
 nav button b{display:block;font-size:20px;font-weight:400}nav button.on{color:var(--acc)}
 nav button.plus b{background:var(--acc);color:#fff;width:46px;height:46px;border-radius:50%;margin:-22px auto 2px;line-height:46px;font-size:28px;box-shadow:0 3px 10px rgba(232,86,127,.4)}
-#sheet{position:fixed;inset:0 0 calc(var(--nav) + env(safe-area-inset-bottom)) 0;background:var(--bg);z-index:20;overflow-y:auto;display:none}body.nonav #sheet{bottom:0}nav:empty{display:none}
+#sheet{overscroll-behavior:contain;-webkit-overflow-scrolling:touch;position:fixed;inset:0 0 calc(var(--nav) + env(safe-area-inset-bottom)) 0;background:var(--bg);z-index:20;overflow-y:auto;display:none}body.nonav #sheet{bottom:0}nav:empty{display:none}
 #sheet.show{display:block}#sheet .in{max-width:560px;margin:0 auto;padding:0 14px 20px}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
 .cal .h{text-align:center;font-size:12px;color:var(--mut)}
@@ -76,7 +76,7 @@ label{font-size:13px;color:var(--mut);display:block;margin:10px 0 4px}
 <script>
 'use strict';
 /* ZYBUX Cycle — period & cycle health tracker. Version below shown in More > About. */
-const VERSION='1.1.0';
+const VERSION='1.1.1';
 const LS='zc_state_v1',LL='zc_local_v1';
 const jl=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 let S=jl(LS)||{profiles:{},entries:{}};
@@ -588,7 +588,7 @@ function moreView(p,c){
 function sheetHead(title,back){return `<div class="sh noprint"><button class="btn sm alt" data-a="${back||'close'}">‹ Back</button><h1>${title}</h1><span style="width:60px"></span></div>`}
 function chipsHtml(list,sel,field,multi){return `<div class="chips">${list.map(([k,l,ic])=>{const on=multi?(sel||[]).includes(k):sel===k;return `<span class="chip ${on?'on':''}" data-a="${multi?'chip':'one'}" data-f="${field}" data-v="${k}">${ic?ic+' ':''}${l}</span>`}).join('')}</div>`}
 function renderSheet(){
-  const el=$('#sheet'),inn=$('#sheetIn');if(!SH){el.classList.remove('show');document.body.style.overflow='';return}
+  const el=$('#sheet'),inn=$('#sheetIn');if(!SH){el.classList.remove('show');return}
   const p=P();let h='';const t=SH.t;
   if(t==='log')h=logSheet(p);
   else if(t==='prof')h=profForm();
@@ -596,7 +596,7 @@ function renderSheet(){
   else if(t==='period')h=periodForm();
   else if(t==='page')h=pageSheet(SH.v,p);
   else if(t==='q')h=qSheet(p);
-  el.classList.add('show');inn.innerHTML=h;document.body.style.overflow='hidden';
+  el.classList.add('show');inn.innerHTML=h;
 }
 function logSheet(p){
   const d=SH.d,n=dn(d),e=getE(p.id,d)||{},ad=!minor(p);
@@ -650,7 +650,7 @@ function pageSheet(v,p){
   if(v==='sync')return syncSheet();
   if(v==='backup')return sheetHead('Backup & export')+`<div class="card"><button class="btn block" data-a="exportjson">💾 Download full backup (JSON)</button><button class="btn alt block" style="margin-top:10px" data-a="exportcsv">📄 Export ${esc(p.name)}'s log (CSV)</button><label style="margin-top:14px">Restore from a backup file</label><input type="file" accept=".json,application/json" data-c="import"></div><div class="info">Restoring merges the backup with what is on this device. Newer entries win.</div>`;
   if(v==='look')return sheetHead('Appearance')+`<div class="card"><label>Theme</label>${chipsHtml([['auto','Automatic'],['light','Light'],['dark','Dark']],L.theme,'theme',false).replace(/data-a="one"/g,'data-a="theme"')}</div>`;
-  if(v==='about')return sheetHead('About & updates')+`<div class="card"><h3>ZYBUX Cycle</h3><div>Version <b>${VERSION}</b></div><p class="mut">Period and cycle tracker for families. Predictions, daily logging, insights, pregnancy tools and encrypted family sync.</p><button class="btn block" data-a="update">🔄 Check for update</button></div><div class="info"><b>New in 1.1.0</b><br>• Menus stay on screen with the bottom bar always visible<br>• Quick questions to personalise your app<br>• For you tab with personal tips and reasons<br>• Daily check-in, symptom forecast, streaks and badges<br>• Feel better guide, cycle guide and myth or fact quiz</div><div class="info"><b>Important</b><br>ZYBUX Cycle gives general information and estimates. It is not a medical device, and it must not be used as contraception or to diagnose anything. Speak to a doctor about health concerns.</div>`;
+  if(v==='about')return sheetHead('About & updates')+`<div class="card"><h3>ZYBUX Cycle</h3><div>Version <b>${VERSION}</b></div><p class="mut">Period and cycle tracker for families. Predictions, daily logging, insights, pregnancy tools and encrypted family sync.</p><button class="btn block" data-a="update">🔄 Check for update</button></div><div class="info"><b>1.1.1</b>: fixed screens that would not scroll after opening a menu.</div><div class="info"><b>New in 1.1.0</b><br>• Menus stay on screen with the bottom bar always visible<br>• Quick questions to personalise your app<br>• For you tab with personal tips and reasons<br>• Daily check-in, symptom forecast, streaks and badges<br>• Feel better guide, cycle guide and myth or fact quiz</div><div class="info"><b>Important</b><br>ZYBUX Cycle gives general information and estimates. It is not a medical device, and it must not be used as contraception or to diagnose anything. Speak to a doctor about health concerns.</div>`;
   if(v==='report')return reportHtml(p);
   return sheetHead('')+'';
 }
