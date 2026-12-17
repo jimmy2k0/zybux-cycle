@@ -93,9 +93,19 @@ body.glass nav{left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 8p
 body.glass input,body.glass select,body.glass textarea,body.glass .chip{border-color:var(--edge)}
 body.glass .info{-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
 @media (prefers-reduced-transparency:reduce){body.glass .card,body.glass .pchip,body.glass .stick,body.glass .sh,body.glass .stickb,body.glass nav,body.glass .info{-webkit-backdrop-filter:none;backdrop-filter:none}body.glass{--card:rgba(255,255,255,.9);--gbg:rgba(255,255,255,.95)}[data-theme=dark] body.glass{--card:rgba(40,34,60,.95);--gbg:rgba(30,26,48,.97)}}
+
+/* v1.6.0 planner + background art */
+body{background:transparent}
+#bgart{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}#bgart svg{width:100%;height:100%;display:block}
+@supports selector(:has(*)){body:has(#sheet.show) #app{visibility:hidden}html body #sheet.show{background:transparent}}
+.pdays{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin:8px 0}
+.pd{text-align:center;padding:7px 0;border-radius:14px;background:var(--card);border:2px solid var(--line);cursor:pointer;font-size:12px;min-width:0}
+.pd b{display:block;font-size:17px}.pd i{display:block;font-style:normal;font-size:9.5px;white-space:nowrap;min-height:13px;color:var(--mut)}
+.pd.tgt{border-color:var(--fer)}.pd.peak i{color:var(--ovu);font-weight:700}.pd.done{background:var(--fer);border-color:var(--fer);color:#fff}.pd.done i{color:#fff}.pd.tod{outline:3px solid var(--acc);outline-offset:1px}
 </style>
 </head>
 <body>
+<div id="bgart" aria-hidden="true"><svg viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="ga" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="var(--acc)" stop-opacity=".42"/><stop offset="1" stop-color="var(--acc)" stop-opacity="0"/></radialGradient><radialGradient id="gb" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="var(--ovu)" stop-opacity=".4"/><stop offset="1" stop-color="var(--ovu)" stop-opacity="0"/></radialGradient><radialGradient id="gc" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="var(--fer)" stop-opacity=".34"/><stop offset="1" stop-color="var(--fer)" stop-opacity="0"/></radialGradient></defs><circle cx="360" cy="40" r="200" fill="url(#ga)"/><circle cx="30" cy="470" r="190" fill="url(#gb)"/><circle cx="350" cy="740" r="210" fill="url(#gc)"/><g fill="none" stroke="var(--acc)" stroke-opacity=".26" stroke-width="1.5"><circle cx="30" cy="470" r="90"/><circle cx="30" cy="470" r="135"/><circle cx="30" cy="470" r="180"/><circle cx="360" cy="40" r="70"/><circle cx="360" cy="40" r="115"/></g><path d="M-20 600 C 80 540 160 660 260 600 S 380 560 430 600" fill="none" stroke="var(--ovu)" stroke-opacity=".14" stroke-width="2"/><path d="M-20 625 C 80 565 160 685 260 625 S 380 585 430 625" fill="none" stroke="var(--fer)" stroke-opacity=".14" stroke-width="2"/><g fill="var(--acc)" fill-opacity=".16"><circle cx="70" cy="150" r="4"/><circle cx="318" cy="260" r="6"/><circle cx="120" cy="330" r="3"/><circle cx="260" cy="520" r="5"/><circle cx="60" cy="720" r="4"/></g><g fill="var(--ovu)" fill-opacity=".16"><circle cx="200" cy="90" r="3"/><circle cx="350" cy="420" r="4"/><circle cx="150" cy="640" r="6"/></g><g transform="translate(300 170)" fill="var(--acc)" fill-opacity=".16"><ellipse rx="16" ry="38" transform="rotate(0)"/><ellipse rx="16" ry="38" transform="rotate(72)"/><ellipse rx="16" ry="38" transform="rotate(144)"/><ellipse rx="16" ry="38" transform="rotate(216)"/><ellipse rx="16" ry="38" transform="rotate(288)"/></g></svg></div>
 <div id="app"></div>
 <nav id="nav"></nav>
 <div id="sheet"><div class="in" id="sheetIn"></div></div>
@@ -103,7 +113,7 @@ body.glass .info{-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
 <script>
 'use strict';
 /* Our Cycle — period & cycle health tracker. Version below shown in More > About. */
-const VERSION='1.5.0';
+const VERSION='1.6.0';
 const LOGO=(n)=>`<svg width="${n}" height="${n}" viewBox="0 0 100 100" role="img" aria-label="Our Cycle logo" style="vertical-align:middle;border-radius:${Math.round(n*0.24)}px"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF7AA8"/><stop offset="1" stop-color="#A03E8C"/></linearGradient></defs><rect width="100" height="100" fill="url(#lg)"/><circle cx="50" cy="50" r="30" fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-dasharray="152 36.5" transform="rotate(-50 50 50)"/><circle cx="55.2" cy="20.5" r="5" fill="#FFE2AA"/><path d="M50 66C38 57 33 50 33 44C33 38 37 35 41.5 35C45 35 48 37 50 40C52 37 55 35 58.5 35C63 35 67 38 67 44C67 50 62 57 50 66Z" fill="#fff"/></svg>`;
 const LS='zc_state_v1',LL='zc_local_v1';
 const jl=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
@@ -521,8 +531,71 @@ function apptCard(p){
 function extraAlerts(p){
   const a=[],now=new Date(),hm=pad(now.getHours())+':'+pad(now.getMinutes()),e=getE(p.id,todayS())||{},tk=e.taken||[],t0=dn(todayS());
   medsOf(p).forEach(m=>{if(tk.includes(m.id))return;const due=m.time||'20:00';if(hm>=due)a.push(['💊','Time for '+m.name+(m.time?' ('+m.time+')':''),'i'])});
+  if(p.mode==='ttc'&&!minor(p)&&(p.rem||{}).plan!==0){const c=calc(p);if(c.has){const q=planInfo(p,c);if(q.tgt.includes(t0)&&!q.done(t0))a.push(['💞','Good day to try for a baby today','i']);if(t0===c.nextStart&&c.late===0)a.push(['🧪','You can take a pregnancy test from today','i'])}}
   apptsOf(p).forEach(x=>{if(x.done)return;const d=dn(x.date)-t0;if(d<0&&d>=-30)a.push(['📌','Overdue: '+x.title,'w']);else if(d===0)a.push(['📌','Today: '+x.title,'i']);else if(d>0&&d<=3)a.push(['📌',x.title+' in '+d+' day'+(d>1?'s':''),'i'])});
   return a;
+}
+
+
+/* ----- conception planner (v1.6.0) ----- */
+function planInfo(p,c){
+  const t=c.today,ov=c.ov,days=[];for(let d=ov-5;d<=ov+1;d++)days.push(d);
+  const tgt=[ov-5,ov-3,ov-1,ov];
+  const done=d=>{const e=getE(p.id,sd(d));return !!(e&&(e.sex||[]).includes('unprot'))};
+  return {t,ov,days,tgt,done};
+}
+function bbtInfo(p,c){
+  const T={};entriesOf(p.id).forEach(e=>{if(e.bbt)T[dn(e.date)]=+e.bbt});
+  for(let d=c.ls+6;d<=c.today-2;d++){
+    if(T[d]&&T[d+1]&&T[d+2]){const prev=[];for(let k=d-6;k<d;k++)if(T[k])prev.push(T[k]);if(prev.length<4)continue;const cov=Math.max(...prev);
+      if(T[d]>cov&&T[d+1]>cov&&T[d+2]>=cov+0.2)return{day:d-1}}
+  }
+  return null;
+}
+function planStatus(p,c){
+  const q=planInfo(p,c),t=q.t;
+  if(c.late>0)return {ic:'🧪',t:'Your period is '+c.late+' day'+(c.late>1?'s':'')+' late. A pregnancy test is worth taking now.'};
+  if(t<q.ov-5){const n=q.ov-5-t;return {ic:'🌿',t:'Fertile window opens '+(n===1?'tomorrow':'in '+n+' days')+' ('+fmt(q.ov-5)+').'}}
+  if(t<=q.ov+1){return q.tgt.includes(t)?{ic:'💞',t:'Today is a good day to try. Every day or every other day through the window gives the best chance.'}:{ic:'🌿',t:'Your fertile window is open. Aim for tomorrow or the day after.'}}
+  const left=c.nextStart-t;return {ic:'⏳',t:left>0?'Two-week wait: you can test in '+left+' day'+(left>1?'s':'')+' ('+fmt(c.nextStart)+').':'You can take a pregnancy test today.'};
+}
+function planMini(p,c){
+  if(minor(p)||p.mode!=='ttc')return '';
+  const s=planStatus(p,c);
+  return `<div class="card" data-a="page" data-v="plan" style="cursor:pointer"><div class="row sp"><div><b>💞 Conception planner</b><div class="mut" style="margin-top:4px">${esc(s.t)}</div></div><span class="mut">›</span></div></div>`;
+}
+function planPage(p){
+  let h=sheetHead('Conception planner');
+  if(minor(p))return h+'<div class="card">The conception planner is for adults only.</div>';
+  if(p.mode==='menopause')return h+'<div class="card">The conception planner is not available for a menopause profile.</div>';
+  if(p.mode==='pregnant')return h+'<div class="card">You are in pregnancy mode, so the planner is paused. Change the profile to Get pregnant in its settings to use it again.</div>';
+  const c=calc(p);
+  if(!c.has)return h+'<div class="card" style="text-align:center"><p class="mut">Log the first day of your last period and the planner will work out your best days.</p><button class="btn" data-a="addperiod">Add last period</button></div>';
+  const q=planInfo(p,c),st=planStatus(p,c),ch=chance(c);
+  h+=`<div class="card"><div class="row sp"><div><div class="mut">Today</div><div style="font-size:17px;font-weight:700;margin-top:2px">${st.ic} ${esc(st.t)}</div></div></div><div class="row sp" style="margin-top:10px"><span class="mut">Chance of pregnancy today</span><b style="color:${ch[1]}">${ch[0]}</b></div></div>`;
+  h+=`<div class="card"><h3>Your best days this cycle</h3><div class="mut">Fertile window ${fmt(q.ov-5)} to ${fmt(q.ov+1)}. Ovulation about ${fmt(q.ov)}. Tap a day when you have had unprotected sex to tick it off.</div><div class="pdays">${q.days.map(d=>{const dd=sd(d),cls=['pd'];if(q.tgt.includes(d))cls.push('tgt');if(d===q.ov||d===q.ov-1)cls.push('peak');if(q.done(d))cls.push('done');if(d===q.t)cls.push('tod');return `<div class="${cls.join(' ')}" data-a="plansex" data-v="${dd}"><small>${fmt(d,{weekday:'short'})}</small><b>${fmt(d,{day:'numeric'})}</b><i>${d===q.ov?'Ovulate':d===q.ov-1?'Peak':q.tgt.includes(d)?'Try':''}</i></div>`}).join('')}</div>`;
+  const inW=q.days.filter(q.done).length,tg=q.tgt.filter(q.done).length;
+  h+=`<div class="row sp"><span>Logged in this window</span><b>${inW} of 7 days</b></div><div class="bar" style="margin:8px 0"><i style="width:${Math.round(tg/4*100)}%"></i></div><div class="mut">${tg} of 4 suggested days done. Green outline means a suggested day. Sex every 1 to 2 days across the window is enough, and you do not need to time it exactly.</div></div>`;
+  // two week wait
+  if(q.t>q.ov+1&&c.late===0){
+    const n=Math.max(1,q.t-q.ov),left=Math.max(0,c.nextStart-q.t);
+    h+=`<div class="card"><h3>⏳ Two-week wait</h3><div class="row sp"><span>Day ${Math.min(n,14)} of 14</span><b>${left>0?left+' day'+(left>1?'s':'')+' to go':'Test day'}</b></div><div class="bar" style="margin:8px 0"><i style="width:${Math.min(100,n/14*100)}%"></i></div><div class="mut">Test from ${fmt(c.nextStart)} (the day your period is due) for the most reliable result. Early signs such as tender breasts or tiredness are also common before a period, so they cannot tell you either way.</div><button class="btn sm block" style="margin-top:10px" data-a="log" data-v="${todayS()}">Log a test result</button></div>`;
+  }
+  // confirmation
+  const opk=c.es.find(e=>e.ov==='pos'&&dn(e.date)>=c.ls&&dn(e.date)<=c.today),bb=bbtInfo(p,c);
+  let conf='';
+  if(opk)conf+=`<div>🧪 Positive ovulation test on <b>${fmt(dn(opk.date))}</b>. Ovulation is expected the next day and your dates already use this.</div>`;
+  if(bb)conf+=`<div style="margin-top:6px">🌡️ Your temperature rise suggests you ovulated around <b>${fmt(bb.day)}</b>. This confirms ovulation after it has happened.</div>`;
+  if(!conf)conf='<div class="mut">No ovulation test or temperature pattern yet this cycle. Log an ovulation test (LH) and your morning temperature in the daily log, and cervical mucus under discharge, to make the dates sharper.</div>';
+  h+=`<div class="card"><h3>Confirm ovulation</h3>${conf}<button class="btn sm alt" style="margin-top:10px" data-a="log" data-v="${todayS()}">Log test or temperature</button></div>`;
+  // past cycles
+  const past=c.ovs.slice(-3).reverse();
+  if(past.length)h+=`<div class="card"><h3>Previous cycles</h3>${past.map(ov=>{let n=0;for(let d=ov-5;d<=ov+1;d++){const e=getE(p.id,sd(d));if(e&&(e.sex||[]).includes('unprot'))n++}return `<div class="row sp" style="padding:4px 0"><span>Ovulation ${fmt(ov)}</span><span class="mut">${n} of 7 days logged</span></div>`}).join('')}</div>`;
+  const rm=(p.rem||{}).plan!==0;
+  h+=`<div class="card"><div class="row sp"><div><b>Planner reminders</b><div class="mut">A nudge on suggested days and on test day</div></div><span class="chip ${rm?'on':''}" data-a="plantog">${rm?'On':'Off'}</span></div></div>`;
+  const yrs=age(p)>=35?6:12;
+  h+=`<div class="card"><h3>Good to know</h3><div class="mut">• Take 400 micrograms of folic acid daily while trying and until 12 weeks of pregnancy.<br>• Sperm survive several days, the egg for about a day, so the days before ovulation matter most.<br>• A healthy weight, not smoking, little alcohol and enough sleep all help.<br>• If you have been trying for ${yrs} months without success, or your cycles are very irregular, speak to a GP. Sooner is fine if you have concerns.</div></div><div class="info">General information and estimates only. It is not medical advice or a guarantee, and it does not replace a doctor.</div>`;
+  return h;
 }
 
 /* ----- monthly summary ----- */
@@ -677,6 +750,7 @@ function extraPage2(v,p){
   if(v==='pend')return pendPage(p);
   if(v==='meds')return medsPage(p);
   if(v==='medform')return medformPage();
+  if(v==='plan')return planPage(p);
   if(v==='appts')return apptsPage(p);
   if(v==='apptform')return apptformPage(p);
   if(v==='month')return monthPage(p);
@@ -754,6 +828,7 @@ function todayView(p,c){
     h+=`<div class="g"><div class="card"><div class="mut">Next period</div><div class="big">${fmt(c.nextStart)}</div><div class="mut">${c.late>0?'late':'in '+dnx+' days'}</div></div>`;
     h+=showFert?`<div class="card"><div class="mut">Ovulation</div><div class="big">${fmt(c.ov)}</div><div class="mut">${c.ov<c.today?'passed':'in '+(c.ov-c.today)+' days'}</div></div>`:`<div class="card"><div class="mut">Avg cycle</div><div class="big">${c.avgC} days</div></div>`;
     h+='</div>';
+    h+=showFert?planMini(p,c):'';
     if(showFert){const ch=chance(c);h+=`<div class="g"><div class="card"><div class="mut">Fertile window</div><div class="big" style="font-size:18px">${fmt(c.ov-5)} – ${fmt(c.ov+1)}</div></div><div class="card"><div class="mut">Chance of pregnancy today</div><div class="big" style="font-size:20px;color:${ch[1]}">${ch[0]}</div></div></div><div class="mut" style="margin:-4px 4px 8px">Estimates only. Not contraception.</div>`}
   }
   if(p.mode==='pregnant'&&al.length)h+=al.map(a=>`<div class="info">${a[0]} ${esc(a[1])}</div>`).join('');
@@ -839,6 +914,7 @@ function moreView(p,c){
   ${row('✨','Personalise & my answers','startq','','Tips tailored to you')}
   ${row('🩸','Periods: edit & history','page','periods')}
   ${row('💊','Medication & supplements','page','meds',medsOf(p).length?medsOf(p).length+' added':'')}
+  ${!minor(p)&&p.mode!=='menopause'&&p.mode!=='pregnant'?row('💞','Conception planner','page','plan'):''}
   ${row('📌','Appointments','page','appts')}
   ${row('🗓️','Monthly summary','page','month')}
   ${row('🔎','Timeline & search','page','timeline')}
@@ -921,7 +997,7 @@ function pageSheet(v,p){
   if(v==='sync')return syncSheet();
   if(v==='backup')return sheetHead('Backup & export')+`<div class="card"><button class="btn block" data-a="exportjson">💾 Download full backup (JSON)</button><button class="btn alt block" style="margin-top:10px" data-a="exportcsv">📄 Export ${esc(p.name)}'s log (CSV)</button><label style="margin-top:14px">Restore from a backup file</label><input type="file" accept=".json,application/json" data-c="import"></div><div class="info">Restoring merges the backup with what is on this device. Newer entries win.</div>`;
   if(v==='look')return sheetHead('Appearance')+`<div class="card"><label>Look</label>${chipsHtml([['classic','Classic'],['glass','Liquid Glass']],L.look||'classic','look',false).replace(/data-a="one"/g,'data-a="look"')}<div class="mut" style="margin-top:8px">Liquid Glass uses frosted, see-through cards and a floating bottom bar. Works in Light and Dark.</div></div><div class="card"><label>Theme</label>${chipsHtml([['auto','Automatic'],['light','Light'],['dark','Dark']],L.theme,'theme',false).replace(/data-a="one"/g,'data-a="theme"')}</div>`;
-  if(v==='about')return sheetHead('About & updates')+`<div class="card"><h3>${LOGO(22)} Our Cycle</h3><div>Version <b>${VERSION}</b></div><p class="mut">Period and cycle tracker for families. Predictions, daily logging, insights, pregnancy tools and encrypted family sync.</p><button class="btn block" data-a="update">🔄 Check for update</button></div><div class="info"><b>New in 1.5.0</b><br>• <b>Liquid Glass</b> look: frosted see-through cards and a floating bottom bar. Choose it in More, then Appearance, then Look. Your current look is still there as Classic</div><div class="info"><b>1.4.0</b><br>• The app is now called <b>Our Cycle</b>, with a new logo and icon</div><div class="info"><b>1.3.4</b><br>• Even spacing between the stat cards<br>• Date on Today no longer wraps</div><div class="info"><b>1.3.3</b><br>• Fixed the Monthly summary showing blank<br>• Pain scale 1 to 10 now fits the screen</div><div class="info"><b>1.3.2</b><br>• Fixed date boxes running off the screen and the PIN hint text being cut off</div><div class="info"><b>1.3.1</b><br>• 25 more menopause and perimenopause symptoms (bladder, skin, mouth, eyes, mood, bleeding, joints and more)</div><div class="info"><b>1.3.0</b><br>• Double-tap and pinch zoom switched off so the screen stays put<br>• Perimenopause and Menopause are now separate profile types, with a months-since-last-period tracker, a weekly symptom summary, new symptoms (night sweats, brain fog, dryness, palpitations, dry skin), HRT and calcium in medication, and menopause appointment quick picks and tips</div><div class="info"><b>1.2.0</b><br>• Edit, delete and undo periods, plus a Period ended button<br>• Medication checklist<br>• Appointments<br>• Monthly summary<br>• Your own symptoms and moods<br>• Timeline with search<br>• Import periods</div><div class="info" style="display:none"><b>1.2.0 details</b><br>• Edit, delete and undo periods, plus a Period ended button<br>• Medication and supplement checklist with reminders<br>• Appointments with reminders<br>• Monthly summary to copy or print<br>• Your own symptoms and moods<br>• Timeline with search<br>• Import periods from other apps</div><div class="info"><b>1.1.2</b>: version number shown next to the app name.</div><div class="info"><b>1.1.1</b>: fixed screens that would not scroll after opening a menu.</div><div class="info"><b>New in 1.1.0</b><br>• Menus stay on screen with the bottom bar always visible<br>• Quick questions to personalise your app<br>• For you tab with personal tips and reasons<br>• Daily check-in, symptom forecast, streaks and badges<br>• Feel better guide, cycle guide and myth or fact quiz</div><div class="info"><b>Important</b><br>ZYBUX Cycle gives general information and estimates. It is not a medical device, and it must not be used as contraception or to diagnose anything. Speak to a doctor about health concerns.</div>`;
+  if(v==='about')return sheetHead('About & updates')+`<div class="card"><h3>${LOGO(22)} Our Cycle</h3><div>Version <b>${VERSION}</b></div><p class="mut">Period and cycle tracker for families. Predictions, daily logging, insights, pregnancy tools and encrypted family sync.</p><button class="btn block" data-a="update">🔄 Check for update</button></div><div class="info"><b>New in 1.6.0</b><br>• <b>Conception planner</b>: your best days this cycle, tap-to-tick tracker, ovulation test and temperature confirmation, two-week-wait countdown and reminders. Find it in More, or on Today when the profile is set to Get pregnant<br>• Soft translucent background art on every screen</div><div class="info"><b>1.5.0</b><br>• <b>Liquid Glass</b> look: frosted see-through cards and a floating bottom bar. Choose it in More, then Appearance, then Look. Your current look is still there as Classic</div><div class="info"><b>1.4.0</b><br>• The app is now called <b>Our Cycle</b>, with a new logo and icon</div><div class="info"><b>1.3.4</b><br>• Even spacing between the stat cards<br>• Date on Today no longer wraps</div><div class="info"><b>1.3.3</b><br>• Fixed the Monthly summary showing blank<br>• Pain scale 1 to 10 now fits the screen</div><div class="info"><b>1.3.2</b><br>• Fixed date boxes running off the screen and the PIN hint text being cut off</div><div class="info"><b>1.3.1</b><br>• 25 more menopause and perimenopause symptoms (bladder, skin, mouth, eyes, mood, bleeding, joints and more)</div><div class="info"><b>1.3.0</b><br>• Double-tap and pinch zoom switched off so the screen stays put<br>• Perimenopause and Menopause are now separate profile types, with a months-since-last-period tracker, a weekly symptom summary, new symptoms (night sweats, brain fog, dryness, palpitations, dry skin), HRT and calcium in medication, and menopause appointment quick picks and tips</div><div class="info"><b>1.2.0</b><br>• Edit, delete and undo periods, plus a Period ended button<br>• Medication checklist<br>• Appointments<br>• Monthly summary<br>• Your own symptoms and moods<br>• Timeline with search<br>• Import periods</div><div class="info" style="display:none"><b>1.2.0 details</b><br>• Edit, delete and undo periods, plus a Period ended button<br>• Medication and supplement checklist with reminders<br>• Appointments with reminders<br>• Monthly summary to copy or print<br>• Your own symptoms and moods<br>• Timeline with search<br>• Import periods from other apps</div><div class="info"><b>1.1.2</b>: version number shown next to the app name.</div><div class="info"><b>1.1.1</b>: fixed screens that would not scroll after opening a menu.</div><div class="info"><b>New in 1.1.0</b><br>• Menus stay on screen with the bottom bar always visible<br>• Quick questions to personalise your app<br>• For you tab with personal tips and reasons<br>• Daily check-in, symptom forecast, streaks and badges<br>• Feel better guide, cycle guide and myth or fact quiz</div><div class="info"><b>Important</b><br>ZYBUX Cycle gives general information and estimates. It is not a medical device, and it must not be used as contraception or to diagnose anything. Speak to a doctor about health concerns.</div>`;
   if(v==='report')return reportHtml(p);
   return sheetHead('')+'';
 }
@@ -1023,6 +1099,8 @@ const ACT={
   day(v){SH.d=sd(dn(SH.d)+parseInt(v));render()},
   chip(v,f){setE(L.active,SH.d,e=>{const a=(e[f]||[]).slice();const i=a.indexOf(v);i>=0?a.splice(i,1):a.push(v);e[f]=a});render()},
   one(v,f){setE(L.active,SH.d,e=>{const val=(f==='flow'||f==='pain')?parseInt(v):v;e[f]=e[f]===val?0:val;if(!e[f])delete e[f]});render()},
+  plansex(v){setE(L.active,v,e=>{const a=new Set(e.sex||[]);a.has('unprot')?a.delete('unprot'):a.add('unprot');e.sex=[...a];if(!e.sex.length)delete e.sex});render()},
+  plantog(){const p=P();setProf(p.id,{rem:Object.assign({},p.rem||{},{plan:(p.rem||{}).plan===0?1:0})});render()},
   tog(v,f){setE(L.active,SH.d||todayS(),e=>{e[f]=e[f]?0:1;if(!e[f])delete e[f]});render()},
   inc(v,f){const d=(SH&&SH.t==='log')?SH.d:todayS();setE(L.active,d,e=>{e[f]=Math.max(0,(e[f]||0)+parseInt(v));if(!e[f])delete e[f]});render()},
   calnav(v){const n=new Date();let m=L.cal||{y:n.getFullYear(),m:n.getMonth()};let mm=m.m+parseInt(v),y=m.y;if(mm<0){mm=11;y--}if(mm>11){mm=0;y++}L.cal={y,m:mm};saveL();render()},
