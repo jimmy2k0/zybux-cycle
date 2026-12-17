@@ -1,4 +1,4 @@
-# Our Cycle v1.6.0 — Deploy, Install and Update Guide
+# Our Cycle v1.6.1 — Deploy, Install and Update Guide
 
 Everything below uses website buttons only. No Terminal needed.
 
